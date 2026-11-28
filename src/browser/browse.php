@@ -53,6 +53,13 @@ Header_body_scripts();
 $user = SessionUser::getUser();
 ?>
 
+<style nonce="<?= SystemURLs::getCSPNonce() ?>">
+    body > table,
+    body > table > tbody > tr > td > table {
+        table-layout: fixed;
+    }
+</style>
+
 <div class="card">
     <div class="card-header">
         <h3 class="card-title"><i class="fas fa-folder-open mr-2 text-primary"></i> <?= _('Edrive : File manager') ?></h3>       
