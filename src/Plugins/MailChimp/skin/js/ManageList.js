@@ -1002,6 +1002,7 @@ $(function() {
             title: dialogTitle,
             message: BootboxCampaignContent(tagName),
             size: 'extra-large',
+            scrollable: true,
             buttons: [
                 {
                     label: '<i class="fas fa-times"></i> ' + i18next.t("Close", {ns: 'MailChimp'}),
