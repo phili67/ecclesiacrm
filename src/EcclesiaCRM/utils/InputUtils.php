@@ -148,6 +148,10 @@ class InputUtils
 
             $tagName = strtolower($child->tagName);
 
+            if ($allowRichTextFormatting && $tagName === 'figure' && self::cleanYouTubeMedia($child, $dom)) {
+                continue;
+            }
+
             if (!array_key_exists($tagName, self::$AllowedHTMLTags)
                 && !($allowRichTextFormatting && in_array($tagName, ['strong', 'em', 'figure'], true))) {
                 // Balise interdite : on nettoie récursivement puis on "déroule"
@@ -217,6 +221,70 @@ class InputUtils
 
             self::cleanNode($child, $dom, $allowRichTextFormatting, $allowPresentationClasses);
         }
+    }
+
+    private static function cleanYouTubeMedia(\DOMElement $figure, \DOMDocument $dom): bool
+    {
+        $classes = preg_split('/\s+/', trim($figure->getAttribute('class')), -1, PREG_SPLIT_NO_EMPTY);
+        if (!in_array('media', $classes ?: [], true)) {
+            return false;
+        }
+
+        foreach ($figure->childNodes as $child) {
+            if (!$child instanceof \DOMElement || strtolower($child->tagName) !== 'div' || !$child->hasAttribute('data-oembed-url')) {
+                continue;
+            }
+
+            $url = trim($child->getAttribute('data-oembed-url'));
+            if (!preg_match('~^https?://~i', $url)) {
+                $url = 'https://' . $url;
+            }
+            $parts = parse_url($url);
+            if (!$parts || !isset($parts['scheme'], $parts['host']) ||
+                !in_array(strtolower($parts['scheme']), ['http', 'https'], true) ||
+                isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])) {
+                continue;
+            }
+            $host = strtolower($parts['host']);
+            if (strpos($host, 'www.') === 0) {
+                $host = substr($host, 4);
+            }
+            $rawUrl = $host . ($parts['path'] ?? '') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+            $patterns = [
+                '~^(?:m\.)?youtube\.com/watch\?v=([\w-]+)(?:&t=(\d+))?~',
+                '~^(?:m\.)?youtube\.com/shorts/([\w-]+)(?:\?t=(\d+))?~',
+                '~^(?:m\.)?youtube\.com/v/([\w-]+)(?:\?t=(\d+))?~',
+                '~^youtube\.com/embed/([\w-]+)(?:\?start=(\d+))?~',
+                '~^youtu\.be/([\w-]+)(?:\?t=(\d+))?~',
+            ];
+            foreach ($patterns as $pattern) {
+                if (preg_match($pattern, $rawUrl, $match) !== 1) {
+                    continue;
+                }
+
+                $id = $match[1];
+                $start = $match[2] ?? '';
+                $cleanFigure = $dom->createElement('figure');
+                $cleanFigure->setAttribute('class', 'media');
+                $wrapper = $dom->createElement('div');
+                $wrapper->setAttribute('data-oembed-url', 'https://www.youtube.com/watch?v=' . $id . ($start !== '' ? '&t=' . $start : ''));
+                $container = $dom->createElement('div');
+                $container->setAttribute('style', 'position:relative;padding-bottom:56.25%;height:0;overflow:hidden;');
+                $iframe = $dom->createElement('iframe');
+                $iframe->setAttribute('src', 'https://www.youtube-nocookie.com/embed/' . $id . ($start !== '' ? '?start=' . $start : ''));
+                $iframe->setAttribute('style', 'position:absolute;top:0;left:0;width:100%;height:100%;');
+                $iframe->setAttribute('frameborder', '0');
+                $iframe->setAttribute('allow', 'autoplay; encrypted-media');
+                $iframe->setAttribute('allowfullscreen', '');
+                $container->appendChild($iframe);
+                $wrapper->appendChild($container);
+                $cleanFigure->appendChild($wrapper);
+                $figure->parentNode->replaceChild($cleanFigure, $figure);
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function filterPresentationClasses(string $tagName, string $classes): string
