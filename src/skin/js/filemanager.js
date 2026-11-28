@@ -530,18 +530,14 @@ $(function () {
 
     const fitEDriveTableToViewport = function () {
         const scrollBody = document.querySelector('#edrive-table_wrapper .dataTables_scrollBody');
-        const table = scrollBody && scrollBody.querySelector('table');
 
-        if (!scrollBody || !table) {
+        if (!scrollBody) {
             return;
         }
 
-        const availableHeight = window.innerHeight - scrollBody.getBoundingClientRect().top - 160;
-        const tableHeight = table.getBoundingClientRect().height;
-        const height = Math.max(120, Math.min(availableHeight, tableHeight));
-
-        scrollBody.style.height = `${height}px`;
-        scrollBody.style.maxHeight = `${height}px`;
+        const top = scrollBody.getBoundingClientRect().top;
+        scrollBody.style.height = 'auto';
+        scrollBody.style.maxHeight = `max(120px, calc(100vh - ${top + 160}px))`;
     };
 
     $('#edrive-table').on('draw.dt', fitEDriveTableToViewport);
