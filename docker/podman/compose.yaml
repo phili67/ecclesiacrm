@@ -1,0 +1,97 @@
+services:
+  web:
+    image: localhost/ecclesiacrm-web:local
+    build:
+      context: ./web
+      args:
+        PHP_IMAGE: ${PHP_IMAGE}
+    container_name: ${STACK_NAME}-web
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777,size=1g
+      - /var/run/apache2:rw,nosuid,nodev,noexec,mode=0777
+      - /var/lock/apache2:rw,nosuid,nodev,noexec,mode=0777
+    volumes:
+      - ./app:/var/www/html:ro
+      - ./app/Include:/var/www/html/Include:${INCLUDE_MODE}
+      - ./app/Images:/var/www/html/Images:rw
+      - ./app/private:/var/www/html/private:rw
+      - ./app/public:/var/www/html/public:rw
+      - ./app/data:/var/www/html/data:rw
+      - ./app/tmp_attach:/var/www/html/tmp_attach:rw
+      - ./app/logs:/var/www/html/logs:rw
+    networks: [frontend, backend]
+    depends_on: [database]
+
+  database:
+    image: ${MARIADB_IMAGE}
+    container_name: ${STACK_NAME}-database
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+    environment:
+      MARIADB_DATABASE: ecclesiacrm
+      MARIADB_USER: ecclesiacrm
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_PASSWORD_FILE: /run/crm-secrets/user-password
+      MARIADB_ROOT_PASSWORD_FILE: /run/crm-secrets/root-password
+    volumes:
+      - database:/var/lib/mysql
+      - ./secrets:/run/crm-secrets:ro
+    networks: [backend]
+
+  collabora:
+    image: ${COLLABORA_IMAGE}
+    container_name: ${STACK_NAME}-collabora
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER, MKNOD, SYS_CHROOT]
+    environment:
+      server_name: ${OFFICE_DOMAIN}
+      aliasgroup1: https://${CRM_DOMAIN}:443
+      extra_params: --o:ssl.enable=false --o:ssl.termination=true --o:storage.wopi.alias_groups.mode=groups --o:net.frame_ancestors=https://${CRM_DOMAIN} --o:logging.level=warning
+    networks: [frontend]
+
+  proxy:
+    image: ${CADDY_IMAGE}
+    container_name: ${STACK_NAME}-proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    environment:
+      CRM_DOMAIN: ${CRM_DOMAIN}
+      OFFICE_DOMAIN: ${OFFICE_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    ports:
+      - 127.0.0.1:${HTTP_PORT}:80
+      - 127.0.0.1:${HTTPS_PORT}:443
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      frontend:
+        aliases:
+          - ${CRM_DOMAIN}
+          - ${OFFICE_DOMAIN}
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  database:
+    name: ${STACK_NAME}-database
+  caddy-data:
+    name: ${STACK_NAME}-caddy-data
+  caddy-config:
+    name: ${STACK_NAME}-caddy-config
