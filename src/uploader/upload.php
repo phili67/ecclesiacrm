@@ -110,7 +110,7 @@ if (is_null($fileName)) {
 
 $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
-if (!DocumentSecurityUtils::isAllowedUpload($fileName, $uploadFile['tmp_name'])) {
+if (!DocumentSecurityUtils::isAllowedUpload($fileName, $uploadFile['tmp_name'])) {// we are in restricted mode
   uploadErrorResponse('This file type is not allowed.', 400);
 }
 

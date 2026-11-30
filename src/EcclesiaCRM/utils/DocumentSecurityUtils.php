@@ -133,17 +133,17 @@ class DocumentSecurityUtils
         return '/' . $folderName;
     }
 
-    public static function isAllowedUpload(string $fileName, string $tmpFileName): bool
+    public static function isAllowedUpload(string $fileName, string $tmpFileName, $restricted = true): bool
     {
         $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
         $sanitizedExtension = strtolower(MiscUtils::SanitizeExtension($extension));
 
-        if ($extension === '' || $extension !== $sanitizedExtension || in_array($extension, self::FORBIDDEN_UPLOAD_EXTENSIONS, true)) {
+        if ($restricted && ($extension === '' || $extension !== $sanitizedExtension || in_array($extension, self::FORBIDDEN_UPLOAD_EXTENSIONS, true))) {
             return false;
         }
 
         $mimeType = self::detectUploadMimeType($tmpFileName);
-        if ($mimeType !== '' && in_array($mimeType, self::FORBIDDEN_UPLOAD_MIME_TYPES, true)) {
+        if ($restricted && $mimeType !== '' && in_array($mimeType, self::FORBIDDEN_UPLOAD_MIME_TYPES, true)) {
             return false;
         }
 
