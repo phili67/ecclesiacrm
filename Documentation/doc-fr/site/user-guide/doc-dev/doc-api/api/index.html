@@ -10563,7 +10563,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>/{query}</code></td>
+<td><code>/quick/</code></td>
 <td>GET</td>
 <td>SearchController::class . ':quickSearch'</td>
 <td>a search query. Returns all instances of Persons, Families, Groups, Deposits, Checks, Payments that match the search query</td>
@@ -10574,6 +10574,25 @@
 <li><code>{ref}</code>-&gt;<code>string</code> :: query string as ref</li>
 <li><code>{ref}</code>-&gt;<code>string</code> :: query</li>
 </ul>
+<hr />
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Method</th>
+<th>function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/{query}</code></td>
+<td>GET</td>
+<td>SearchController::class . ':quickSearch'</td>
+<td>No description</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <table>
 <thead>
@@ -12889,47 +12908,6 @@
 <thead>
 <tr>
 <th>Route</th>
-<th>Méthode</th>
-<th>fonction</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>/updates</code></td>
-<td>GET</td>
-<td>PluginsController::class . ':availableUpdates'</td>
-<td>Liste les mises à jour locales et les incohérences de version des plugins (administrateur)</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<table>
-<thead>
-<tr>
-<th>Route</th>
-<th>Méthode</th>
-<th>fonction</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>/upgrade-installed</code></td>
-<td>POST</td>
-<td>PluginsController::class . ':upgradeInstalled'</td>
-<td>Exécute les migrations locales d'un plugin installé (administrateur)</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>Corps JSON : <code>id</code>, <code>installedVersion</code>, <code>availableVersion</code></li>
-</ul>
-<hr />
-<table>
-<thead>
-<tr>
-<th>Route</th>
 <th>Method</th>
 <th>function</th>
 <th>Description</th>
@@ -12940,11 +12918,14 @@
 <td><code>/addDashboardPlaces</code></td>
 <td>POST</td>
 <td>PluginsController::class . ':addDashboardPlaces'</td>
-<td>Place dashboard items plugins on the dashboard</td>
+<td>Check installed plugin versions and local migrations (admin role)</td>
 </tr>
 </tbody>
 </table>
 <ul>
+<li><code>{ref}</code>-&gt;<code>int</code> :: id</li>
+<li><code>{ref}</code>-&gt;<code>string</code> :: installedVersion</li>
+<li><code>{ref}</code>-&gt;<code>string</code> :: availableVersion</li>
 <li><code>{ref}</code>-&gt;<code>array</code> :: dashBoardItems</li>
 </ul>
 <hr />

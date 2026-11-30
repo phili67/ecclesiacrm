@@ -1765,10 +1765,15 @@ Route | Method | function | Description
 
 Route | Method | function | Description
 ------|--------|----------|------------
-`/{query}` | GET | SearchController::class . ':quickSearch' | a search query. Returns all instances of Persons, Families, Groups, Deposits, Checks, Payments that match the search query
+`/quick/` | GET | SearchController::class . ':quickSearch' | a search query. Returns all instances of Persons, Families, Groups, Deposits, Checks, Payments that match the search query
 
 * `{ref}`->`string` :: query string as ref
 * `{ref}`->`string` :: query
+
+---
+Route | Method | function | Description
+------|--------|----------|------------
+`/{query}` | GET | SearchController::class . ':quickSearch' | No description
 
 ---
 Route | Method | function | Description
@@ -2576,20 +2581,11 @@ Route | Method | function | Description
 ---
 Route | Method | function | Description
 ------|--------|----------|------------
-`/updates` | GET | PluginsController::class . ':availableUpdates' | List available local plugin updates and version issues (admin role)
+`/addDashboardPlaces` | POST | PluginsController::class . ':addDashboardPlaces' | Check installed plugin versions and local migrations (admin role)
 
----
-Route | Method | function | Description
-------|--------|----------|------------
-`/upgrade-installed` | POST | PluginsController::class . ':upgradeInstalled' | Apply an installed plugin's local migrations (admin role)
-
-* JSON body: `id`, `installedVersion`, `availableVersion`
-
----
-Route | Method | function | Description
-------|--------|----------|------------
-`/addDashboardPlaces` | POST | PluginsController::class . ':addDashboardPlaces' | Place dashboard items plugins on the dashboard
-
+* `{ref}`->`int` :: id
+* `{ref}`->`string` :: installedVersion
+* `{ref}`->`string` :: availableVersion
 * `{ref}`->`array` :: dashBoardItems
 
 ---
