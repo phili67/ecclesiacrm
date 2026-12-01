@@ -1113,7 +1113,7 @@ class DocumentFileManagerController
 
         $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
-        if (!DocumentSecurityUtils::isAllowedUpload($fileName, $file['tmp_name'])) {
+        if (!DocumentSecurityUtils::isAllowedUpload($fileName, $file['tmp_name'], false)) {
             return $this->buildUploadErrorResponse($response, _('This file type is not allowed.'));
         }
 
