@@ -139,6 +139,9 @@ immédiatement le mot de passe administrateur initial du CRM. Gardez le port 443
 au réseau de confiance tant que le problème des fichiers privés ci-dessus subsiste.
 L'adresse IP d'origine n'est pas préservée par ce relais de sockets : les restrictions
 IP doivent être appliquées **sur l'hôte ou en amont**, pas avec `remote_ip` dans Caddy.
+Le journal d'accès Apache n'enregistre ni chaîne de requête ni référent, pour éviter
+d'y inscrire les jetons WOPI. Protégez également les autres journaux et évitez
+d'activer les logs de requêtes complets sur les proxys.
 
 Après installation, ajoutez dans le bloc CRM du `Caddyfile`, avant `reverse_proxy` :
 

@@ -71,7 +71,7 @@ podman-compose --in-pod false -p "$stack" -f compose.yaml up -d database
 ready=0
 for ((attempt=0; attempt<90; attempt++)); do
     if podman exec --user root "$stack-database" \
-        mariadb-admin --defaults-extra-file=/run/crm-secrets/root-client.cnf ping --silent >/dev/null 2>&1; then
+        mariadb --defaults-extra-file=/run/crm-secrets/root-client.cnf -e 'SELECT 1' >/dev/null 2>&1; then
         ready=1
         break
     fi

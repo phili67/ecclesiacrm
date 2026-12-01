@@ -22,6 +22,7 @@ instance="$parent/$(basename -- "$1")"
 
 mkdir -m 700 -- "$instance"
 cp -a -- "$source_dir/." "$instance/"
+chmod 700 -- "$instance"
 cp -- "$instance/sample.env" "$instance/.env"
 mkdir -m 755 -- "$instance/app"
 tar -xzf "$archive" --no-same-owner --same-permissions --strip-components=1 -C "$instance/app"
