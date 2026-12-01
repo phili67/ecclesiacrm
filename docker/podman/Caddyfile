@@ -1,0 +1,13 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$CRM_DOMAIN} {
+	reverse_proxy web:8080
+}
+
+{$OFFICE_DOMAIN} {
+	@admin path /browser/*/admin/* /cool/adminws
+	respond @admin 403
+	reverse_proxy collabora:9980
+}
