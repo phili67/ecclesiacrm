@@ -38,33 +38,6 @@ use EcclesiaCRM\UserQuery;
 
 $app->group('/my-profile', function (RouteCollectorProxy $group) {
 
-    $findValidToken = static function ($tokenValue) {
-        if (!is_string($tokenValue) || $tokenValue === '') {
-            return null;
-        }
-
-        $token = TokenQuery::create()->findPk($tokenValue);
-
-        return $token !== null && $token->isValid() ? $token : null;
-    };
-
-    $hasPersonVerificationAccess = static function ($tokenValue, Person $person) use ($findValidToken) {
-        $token = $findValidToken($tokenValue);
-
-        return $token !== null && (
-            ($token->isVerifyPersonToken() && (int)$token->getReferenceId() === (int)$person->getId())
-            || ($token->isVerifyFamilyToken() && $person->getFamId() > 0
-                && (int)$token->getReferenceId() === (int)$person->getFamId())
-        );
-    };
-
-    $hasFamilyVerificationAccess = static function ($tokenValue, $familyId) use ($findValidToken) {
-        $token = $findValidToken($tokenValue);
-
-        return $token !== null && $token->isVerifyFamilyToken()
-            && (int)$token->getReferenceId() === (int)$familyId;
-    };
-
     $group->get('/{token}', function (ServerRequest $request, Response $response, array $args) {
         $renderer = new PhpRenderer("templates/verify/");
         $token = TokenQuery::create()->findPk($args['token']);
@@ -204,42 +177,34 @@ $app->group('/my-profile', function (RouteCollectorProxy $group) {
         return $response->withStatus(200);
     });
 
-    $group->post('/getPersonInfo/', function (ServerRequest $request, Response $response, array $args) use ($hasPersonVerificationAccess, $hasFamilyVerificationAccess) {
+    $group->post('/getPersonInfo/', function (ServerRequest $request, Response $response, array $args) {
         $input = (object)$request->getParsedBody();
 
-        if (!isset($input->token)) {
-            return $response->withJson(["Status" => "failed"], 403);
-        }
-
-        if (isset($input->personId)) {
-            $person = PersonQuery::create()->findOneById($input->personId);
-            if ($person === null || !$hasPersonVerificationAccess($input->token, $person)) {
-                return $response->withJson(["Status" => "failed"], 403);
+        if ( isset ($input->token) ) {
+            $token = TokenQuery::create()->findPk($input->token);
+            if (!($token != null && ($token->isVerifyFamilyToken() || $token->isVerifyPersonToken()) && $token->isValid())) {
+                return $response->withStatus(200);
             }
 
-            $code = ConfirmReportService::getPersonStandardTextFields($person, $hasFamilyVerificationAccess($input->token, $person->getFamId()));
-            $codeCustom = ConfirmReportService::getPersonCustomTextFields($person);
+            if (isset ($input->personId)) {
+                $person = PersonQuery::create()->findOneById($input->personId);
+                
+                $code = ConfirmReportService::getPersonStandardTextFields($person, $token->isVerifyFamilyToken());
+                $codeCustom = ConfirmReportService::getPersonCustomTextFields($person);
 
-            return $response->withJson(["Status" => "success", "html" => $code, "htmlCustom" => $codeCustom[1], "fields" => $codeCustom[0]]);
+                return $response->withJson(["Status" => "success", "html" => $code, "htmlCustom" => $codeCustom[1], "fields" => $codeCustom[0]]);
+            }
         }
 
         return $response->withJson(["Status" => "failed"]);
     });
 
-    $group->post('/deletePerson/', function (ServerRequest $request, Response $response, array $args) use ($hasPersonVerificationAccess) {
+    $group->post('/deletePerson/', function (ServerRequest $request, Response $response, array $args) {
         $input = (object)$request->getParsedBody();
 
-        if (!isset($input->token)) {
-            return $response->withJson(["Status" => "failed"], 403);
-        }
-
-        if (isset($input->personId)) {
+        if ( isset ($input->personId) ) {
 
             $person = PersonQuery::create()->findOneById($input->personId);
-
-            if ($person === null || !$hasPersonVerificationAccess($input->token, $person)) {
-                return $response->withJson(["Status" => "failed"], 403);
-            }
 
             if (!is_null($person)) {
                 $user = UserQuery::create()
@@ -273,12 +238,8 @@ $app->group('/my-profile', function (RouteCollectorProxy $group) {
         return $response->withJson(["Status" => "failed"]);
     });
 
-    $group->post('/modifyPersonInfo/', function (ServerRequest $request, Response $response, array $args) use ($hasPersonVerificationAccess) {
+    $group->post('/modifyPersonInfo/', function (ServerRequest $request, Response $response, array $args) {
         $input = (object)$request->getParsedBody();
-
-        if (!isset($input->token)) {
-            return $response->withJson(["Status" => "failed"], 403);
-        }
 
         if ( isset ($input->personId) and isset($input->FirstName)
             and isset($input->LastName) and isset($input->homePhone)
@@ -286,10 +247,6 @@ $app->group('/my-profile', function (RouteCollectorProxy $group) {
             and isset($input->BirthDayDate)) {
 
             $person = PersonQuery::create()->findOneById($input->personId);
-
-            if ($person === null || !$hasPersonVerificationAccess($input->token, $person)) {
-                return $response->withJson(["Status" => "failed"], 403);
-            }
 
             if ( !is_null($person) ) {                
                 $photo = base64_encode($person->getPhoto()->getThumbnailBytes());
@@ -431,42 +388,35 @@ $app->group('/my-profile', function (RouteCollectorProxy $group) {
         return $response->withJson(["Status" => "failed"]);
     });
 
-    $group->post('/getFamilyInfo/', function (ServerRequest $request, Response $response, array $args) use ($hasFamilyVerificationAccess) {
+    $group->post('/getFamilyInfo/', function (ServerRequest $request, Response $response, array $args) {
         $input = (object)$request->getParsedBody();
 
-        if (!isset($input->token)) {
-            return $response->withJson(["Status" => "failed"], 403);
-        }
+        if ( isset ($input->token) ) {
 
-        if (isset($input->familyId)) {
-            $family = FamilyQuery::create()->findOneById($input->familyId);
-            if ($family === null || !$hasFamilyVerificationAccess($input->token, $family->getId())) {
-                return $response->withJson(["Status" => "failed"], 403);
+            $token = TokenQuery::create()->findPk($input->token);
+            if (!($token != null && $token->isVerifyFamilyToken() && $token->isValid())) {
+                return $response->withStatus(200);
             }
 
-            $code = ConfirmReportService::getFamilyFullTextFields($family);
-            $codeCustom = ConfirmReportService::getFamilyCustomTextFields($family);
+            if (isset ($input->familyId)) {
+                $family = FamilyQuery::create()->findOneById($input->familyId);
 
-            return $response->withJson(["Status" => "success", "html" => $code, "custom" => $codeCustom[1], "fields" => $codeCustom[0]]);
+                $code = ConfirmReportService::getFamilyFullTextFields($family);
+                $codeCustom = ConfirmReportService::getFamilyCustomTextFields($family);
+
+                return $response->withJson(["Status" => "success", "html" => $code, "custom" => $codeCustom[1], "fields" => $codeCustom[0]]);
+            }
         }
 
         return $response->withStatus(200);
     });
 
-    $group->post('/deleteFamily/', function (ServerRequest $request, Response $response, array $args) use ($hasFamilyVerificationAccess) {
+    $group->post('/deleteFamily/', function (ServerRequest $request, Response $response, array $args) {
         $input = (object)$request->getParsedBody();
 
-        if (!isset($input->token)) {
-            return $response->withJson(["Status" => "failed"], 403);
-        }
-
-        if (isset($input->familyId)) {
+        if ( isset ($input->familyId) ) {
 
             $family = FamilyQuery::create()->findOneById($input->familyId);
-
-            if ($family === null || !$hasFamilyVerificationAccess($input->token, $family->getId())) {
-                return $response->withJson(["Status" => "failed"], 403);
-            }
 
             if (!is_null($family)) {
                 $family->setDateDeactivated(date('YmdHis'));
@@ -509,12 +459,8 @@ $app->group('/my-profile', function (RouteCollectorProxy $group) {
         return $response->withJson(["Status" => "failed"]);
     });
 
-    $group->post('/modifyFamilyInfo/', function (ServerRequest $request, Response $response, array $args) use ($hasFamilyVerificationAccess) {
+    $group->post('/modifyFamilyInfo/', function (ServerRequest $request, Response $response, array $args) {
         $input = (object)$request->getParsedBody();
-
-        if (!isset($input->token)) {
-            return $response->withJson(["Status" => "failed"], 403);
-        }
 
         if (isset ($input->familyId) and isset($input->FamilyName) and isset($input->Address1)
             and isset($input->Address2) and isset($input->City) and isset($input->Zip)
@@ -523,10 +469,6 @@ $app->group('/my-profile', function (RouteCollectorProxy $group) {
             and isset($input->WeddingDate) and isset($input->SendNewsLetter)) {
 
             $family = FamilyQuery::create()->findOneById($input->familyId);
-
-            if ($family === null || !$hasFamilyVerificationAccess($input->token, $family->getId())) {
-                return $response->withJson(["Status" => "failed"], 403);
-            }
 
             if ( !is_null($family) ) {
                 $family->setName($input->FamilyName);
