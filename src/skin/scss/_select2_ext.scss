@@ -1,3 +1,13 @@
+.select2-container--default .select2-selection--multiple .select2-selection__rendered:empty {
+    display: none;
+}
+
+.select2-container--default .select2-selection--multiple > .select2-search--inline .select2-search__field,
+.select2-container--default .select2-selection--multiple > .select2-search--inline .select2-search__field:focus {
+    border: 0;
+    max-width: calc(100% - 5px);
+}
+
 .select2-container--default .select2-selection--multiple .select2-selection__choice {
     background: #e8f1ff !important;
     border: 1px solid #bfd3ff !important;
@@ -10,6 +20,19 @@
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
     color: #6b86c4 !important;
     margin-right: 0.35rem;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice button.select2-selection__choice__remove {
+    position: static;
+    float: none;
+    margin-left: 0;
+    border: 0;
+    padding: 0 2px;
+}
+
+.select2-container--default[dir="rtl"] .select2-selection--multiple .select2-selection__choice button.select2-selection__choice__remove {
+    margin-left: 0.35rem;
+    margin-right: 0;
 }
 
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
