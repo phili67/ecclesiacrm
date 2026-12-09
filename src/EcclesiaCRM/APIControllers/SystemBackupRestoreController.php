@@ -43,6 +43,38 @@ class SystemBackupRestoreController
         $this->container = $container;
     }
 
+    private function startBackup(object $input): bool
+    {
+        $cmd = 'php ' . escapeshellarg(SystemURLs::getDocumentRoot() . '/tools/backup.php')
+            . ' ' . escapeshellarg('iRemote=' . $input->iRemote)
+            . ' ' . escapeshellarg('iArchiveType=' . $input->iArchiveType)
+            . ' ' . escapeshellarg('bEncryptBackup=' . ($input->bEncryptBackup ? 'true' : 'false'))
+            . ' passwordStdin=true <&3 > /dev/null 2>/dev/null &';
+
+        $process = proc_open($cmd, [
+            0 => ['file', '/dev/null', 'r'],
+            1 => ['file', '/dev/null', 'w'],
+            2 => ['file', '/dev/null', 'w'],
+            3 => ['pipe', 'r'],
+        ], $pipes);
+        if (!is_resource($process)) {
+            return false;
+        }
+
+        $password = $input->password;
+        while ($password !== '') {
+            $written = fwrite($pipes[3], $password);
+            if ($written === false || $written === 0) {
+                fclose($pipes[3]);
+                proc_close($process);
+                return false;
+            }
+            $password = substr($password, $written);
+        }
+        fclose($pipes[3]);
+        return proc_close($process) === 0;
+    }
+
     public function backup (ServerRequest $request, Response $response, array $args): Response {
         if ( !SessionUser::isAdmin() ) {
             return $response->withStatus(401);
@@ -54,9 +86,16 @@ class SystemBackupRestoreController
 
         $logger->info("Start normal Backup");
 
-        $cmd = "php ".SystemURLs::getDocumentRoot()."/tools/backup.php iRemote=".$input->iRemote." iArchiveType='".$input->iArchiveType."' bEncryptBackup=".(($input->bEncryptBackup==true)?"true":"false")." password='".$input->password."'";
+        if (!isset($input->iRemote, $input->iArchiveType, $input->bEncryptBackup, $input->password)
+            || !is_scalar($input->iRemote) || !is_scalar($input->iArchiveType)
+            || !is_bool($input->bEncryptBackup) || !is_string($input->password)) {
+            return $response->withJson(['result' => false], 400);
+        }
 
-        shell_exec($cmd. "> /dev/null 2>/dev/null &" );// execute commande without 
+        if (!$this->startBackup($input)) {
+            $logger->error('Unable to launch backup process');
+            return $response->withJson(['result' => false], 500);
+        }
 
         $date = file_get_contents(SystemURLs::getDocumentRoot().'/tmp_attach/backup_in_progress.txt');
 
@@ -77,9 +116,16 @@ class SystemBackupRestoreController
 
         $logger->info("Start remote Backup");
 
-       $cmd = "php ".SystemURLs::getDocumentRoot()."/tools/backup.php iRemote=".$input->iRemote." iArchiveType='".$input->iArchiveType."' bEncryptBackup=".(($input->bEncryptBackup==true)?"true":"false")." password='".$input->password."'";
+        if (!isset($input->iRemote, $input->iArchiveType, $input->bEncryptBackup, $input->password)
+            || !is_scalar($input->iRemote) || !is_scalar($input->iArchiveType)
+            || !is_bool($input->bEncryptBackup) || !is_string($input->password)) {
+            return $response->withJson(['result' => false], 400);
+        }
 
-        shell_exec($cmd. "> /dev/null 2>/dev/null &" );// execute commande without 
+        if (!$this->startBackup($input)) {
+            $logger->error('Unable to launch remote backup process');
+            return $response->withJson(['result' => false], 500);
+        }
 
         $date = file_get_contents(SystemURLs::getDocumentRoot().'/tmp_attach/backup_in_progress.txt');
 

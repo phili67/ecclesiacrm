@@ -102,9 +102,9 @@ require $sRootDocument . '/Include/Header.php';
                 <div class="card-body">
                     <form method="POST" action="<?= $sRootPath ?>/Reports/GroupReport.php">
                         <input type="hidden" name="GroupID" value="<?= $iGroupID ?>">
-                        <input type="hidden" name="GroupRole" <?php if (array_key_exists('GroupRole', $_POST)) { echo 'value="'.$_POST['GroupRole'].'"'; } ?>>
-                        <input type="hidden" name="OnlyCart" <?php if (array_key_exists('OnlyCart', $_POST)) { echo 'value="'.$_POST['OnlyCart'].'"'; } ?>>
-                        <input type="hidden" name="ReportModel" value="<?= $_POST['ReportModel'] ?>">
+                        <input type="hidden" name="GroupRole" <?php if (array_key_exists('GroupRole', $_POST)) { echo 'value="'.htmlspecialchars((string)$_POST['GroupRole'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"'; } ?>>
+                        <input type="hidden" name="OnlyCart" <?php if (array_key_exists('OnlyCart', $_POST)) { echo 'value="'.htmlspecialchars((string)$_POST['OnlyCart'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"'; } ?>>
+                        <input type="hidden" name="ReportModel" value="<?= htmlspecialchars((string)($_POST['ReportModel'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
 
                         <?php $propFields = GroupPropMasterQuery::Create()->orderByPropId()->findByGroupId($iGroupID); ?>
 

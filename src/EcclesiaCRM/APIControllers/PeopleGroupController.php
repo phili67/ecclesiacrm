@@ -721,8 +721,16 @@ class PeopleGroupController
 
         if ( isset ($values->PropID) && isset ($values->Field) && isset ($values->GroupID) )
         {
+            if (!is_string($values->Field) || !preg_match('/\A[A-Za-z0-9_]+\z/', $values->Field)
+                || filter_var($values->GroupID, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+                return $response->withStatus(400);
+            }
             // Check if this field is a custom list type.  If so, the list needs to be deleted from list_lst.
             $groupPropMstr = GroupPropMasterQuery::Create()->filterByGroupId ($values->GroupID)->findOneByField ($values->Field);
+
+            if ($groupPropMstr === null || $groupPropMstr->getField() !== $values->Field) {
+                return $response->withStatus(404);
+            }
 
             if ( !is_null ($groupPropMstr) && $groupPropMstr->getTypeId() == 12 ) {
                 $list = ListOptionQuery::Create()->findById($groupPropMstr->getSpecial());
@@ -733,7 +741,7 @@ class PeopleGroupController
 
             // this can't be propeled
             $connection = Propel::getConnection();
-            $sSQL = 'ALTER TABLE `groupprop_'.InputUtils::LegacyFilterInput($values->GroupID, 'int').'` DROP `'. InputUtils::LegacyFilterInput($values->Field).'` ;';
+            $sSQL = 'ALTER TABLE `groupprop_'.(int)$values->GroupID.'` DROP `'.$groupPropMstr->getField().'` ;';
             $connection->exec($sSQL);
 
             // now we can delete the GroupPropMasterQuery

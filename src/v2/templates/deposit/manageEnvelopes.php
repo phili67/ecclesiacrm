@@ -16,11 +16,8 @@ use EcclesiaCRM\ListOptionQuery;
 
 use EcclesiaCRM\Utils\RedirectUtils;
 
-require $sRootDocument . '/Include/Header.php';
-
 if (isset($_POST['Classification'])) {
     $iClassification = $_POST['Classification'];
-    $_SESSION['classification'] = $iClassification;
 } elseif (isset($_SESSION['classification'])) {
     $iClassification = $_SESSION['classification'];
 } else {
@@ -29,12 +26,24 @@ if (isset($_POST['Classification'])) {
 
 if (isset($_POST['ClassificationFamily'])) {
   $iClassificationFamily = $_POST['ClassificationFamily'];
-  $_SESSION['ClassificationFamily'] = $iClassificationFamily;
 } elseif (isset($_SESSION['ClassificationFamily'])) {
     $iClassificationFamily = $_SESSION['ClassificationFamily'];
 } else {
   $iClassificationFamily = 0;
 }
+
+if (filter_var($iClassification, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]) === false
+    || filter_var($iClassificationFamily, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]) === false) {
+    http_response_code(400);
+    exit(_('Invalid classification.'));
+}
+
+$iClassification = (int)$iClassification;
+$iClassificationFamily = (int)$iClassificationFamily;
+$_SESSION['classification'] = $iClassification;
+$_SESSION['ClassificationFamily'] = $iClassificationFamily;
+
+require $sRootDocument . '/Include/Header.php';
 
 if (isset($_POST['SortBy'])) {
     $sSortBy = $_POST['SortBy'];

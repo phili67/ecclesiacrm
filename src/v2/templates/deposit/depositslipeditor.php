@@ -37,7 +37,7 @@ require $sRootDocument . '/Include/Header.php';
                         <div class="col-lg-4">
                             <label class="small mb-1" for="Comment"><?= _('Comment') ?></label>
                             <input type="text" class= "form-control form-control-sm" name="Comment" id="Comment"
-                                   value="<?= $thisDeposit->getComment() ?>"/>
+                                   value="<?= htmlspecialchars((string)$thisDeposit->getComment(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"/>
                         </div>
                         <div class="col-lg-4 d-flex align-items-end">
                             <div class="custom-control custom-switch">

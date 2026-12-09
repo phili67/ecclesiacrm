@@ -381,8 +381,15 @@ class PeopleFamilyController
 
         if ( isset ($values->orderID) && isset ($values->field) )
         {
+            if (!is_string($values->field) || !preg_match('/\A[A-Za-z0-9_]+\z/', $values->field)) {
+                return $response->withStatus(400);
+            }
             // Check if this field is a custom list type.  If so, the list needs to be deleted from list_lst.
             $famCus = FamilyCustomMasterQuery::Create()->findOneByCustomField($values->field);
+
+            if ($famCus === null || $famCus->getCustomField() !== $values->field) {
+                return $response->withStatus(404);
+            }
 
             if ( !is_null ($famCus) && $famCus->getTypeId() == 12 ) {
                 $list = ListOptionQuery::Create()->findById($famCus->getCustomSpecial());
@@ -393,7 +400,7 @@ class PeopleFamilyController
 
             // this can't be propeled
             $connection = Propel::getConnection();
-            $sSQL = 'ALTER TABLE `family_custom` DROP `'.InputUtils::LegacyFilterInput($values->field).'` ;';
+            $sSQL = 'ALTER TABLE `family_custom` DROP `'.$famCus->getCustomField().'` ;';
             $connection->exec($sSQL);
 
             // now we can delete the FamilyCustomMaster
