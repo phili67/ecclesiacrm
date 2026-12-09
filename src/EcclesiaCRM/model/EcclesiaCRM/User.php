@@ -1087,6 +1087,7 @@ class User extends BaseUser
 
         SessionUser::setMustChangePasswordRedirect(false);
 
+        unset($_SESSION['ApiSessionToken']);
         $_SESSION['user'] = $this;
 
         // Set the UserID
@@ -1172,7 +1173,13 @@ class User extends BaseUser
 
             $this->save();
 
-            setcookie($this->getUserName(), $this->getJwtToken(), time() + 24 * 3600);
+            setcookie($this->getUserName(), $this->getJwtToken(), [
+                'expires' => time() + 24 * 3600,
+                'path' => '/',
+                'secure' => session_get_cookie_params()['secure'] || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
         }
         // end of JWT token activation
 
