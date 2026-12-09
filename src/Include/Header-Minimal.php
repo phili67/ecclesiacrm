@@ -15,6 +15,7 @@ require_once 'Header-Security.php';
 use EcclesiaCRM\dto\SystemURLs;
 use EcclesiaCRM\SessionUser;
 use EcclesiaCRM\Utils\DocumentSecurityUtils;
+use EcclesiaCRM\Slim\Middleware\SessionJwtMiddleware;
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 
@@ -33,7 +34,8 @@ use EcclesiaCRM\Utils\DocumentSecurityUtils;
     <script nonce="<?= SystemURLs::getCSPNonce() ?>">
         window.CRM = {
             root: "<?= SystemURLs::getRootPath() ?>",
-            jwtToken: '<?= SessionUser::getUser()->getJwtTokenForApi() ?>',
+            // Legacy property name used by existing API clients; this is a session-bound request token, not a JWT.
+            jwtToken: <?= json_encode(SessionJwtMiddleware::getClientToken(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
             csrfToken: <?= json_encode(DocumentSecurityUtils::getCsrfToken(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>
         };
     </script>

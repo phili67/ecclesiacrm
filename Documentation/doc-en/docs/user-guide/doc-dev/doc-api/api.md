@@ -3,6 +3,13 @@
 
 Ecclesia**CRM** use Slim 4.10.0 which allow to make api call to the restricted area of the CRM.
 
+Browser API calls use the authenticated session and a session-bound request token.
+For compatibility, the token is exposed as `window.CRM.jwtToken` and sent as a
+Bearer value; it is not the JWT and cannot authenticate without the session cookie.
+The server validates the JWT separately. Existing Bearer JWT clients still require
+an authenticated session. A script running in the application page can still act
+with the user's permissions, so preventing XSS remains essential.
+
 
 
 ## EVENTS & CALENDAR
