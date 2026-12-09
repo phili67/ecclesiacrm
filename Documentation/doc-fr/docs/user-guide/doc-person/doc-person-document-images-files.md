@@ -64,7 +64,7 @@ Pour cela sélectionnez
 
 ![Screenshot](../../img/person/includeImage1.png)
 
-Puis cliquez
+On se retrouve dans l'interface de EDrive:
 
 ![Screenshot](../../img/person/includeImage2.png)
 
