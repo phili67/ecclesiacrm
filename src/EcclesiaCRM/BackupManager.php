@@ -49,6 +49,40 @@ abstract class BackupType
 
 class JobBase
 {
+    protected function runGpg(array $arguments, string $password): void
+    {
+        if (str_contains($password, "\n") || str_contains($password, "\r")) {
+            throw new \InvalidArgumentException('GPG passwords cannot contain line breaks.');
+        }
+
+        $process = proc_open(array_merge(['gpg', '--batch', '--no-tty', '--pinentry-mode', 'loopback', '--passphrase-fd', '0'], $arguments), [
+            0 => ['pipe', 'r'],
+            1 => ['file', '/dev/null', 'w'],
+            2 => ['pipe', 'w'],
+        ], $pipes);
+        if (!is_resource($process)) {
+            throw new \RuntimeException('Unable to start GPG.');
+        }
+
+        $remaining = $password . "\n";
+        while ($remaining !== '') {
+            $written = fwrite($pipes[0], $remaining);
+            if ($written === false || $written === 0) {
+                fclose($pipes[0]);
+                fclose($pipes[2]);
+                proc_close($process);
+                throw new \RuntimeException('Unable to send the GPG passphrase.');
+            }
+            $remaining = substr($remaining, $written);
+        }
+        fclose($pipes[0]);
+        $error = stream_get_contents($pipes[2]);
+        fclose($pipes[2]);
+        if (proc_close($process) !== 0) {
+            throw new \RuntimeException('GPG failed: ' . $error);
+        }
+    }
+
 
     /**
      *
@@ -201,8 +235,7 @@ class RestoreBackup extends JobBase
     {
         LoggerUtils::getAppLogger()->info("Decrypting backup file: " . $this->file['name']);
         putenv('GNUPGHOME=/tmp');
-        $this->encryptCommand = "gpg --batch --passphrase " . $this->restorePassword . " " . $this->uploadedFileDestination;
-        system($this->encryptCommand);
+        $this->runGpg([$this->uploadedFileDestination], $this->restorePassword);
         LoggerUtils::getAppLogger()->info("Finished decrypting backup file");
 
         // now the path is without gpg extension
@@ -605,9 +638,8 @@ class CreateBackup extends JobBase
     {
         LoggerUtils::getAppLogger()->info("Encrypting backup file: " . $this->saveTo);
         putenv('GNUPGHOME=/tmp');
-        $this->encryptCommand = "echo " . $this->params->password . " | gpg -q -c --batch --no-tty --passphrase-fd 0 " . $this->saveTo;
+        $this->runGpg(['-q', '-c', $this->saveTo], $this->params->password);
         $this->saveTo .= '.gpg';
-        system($this->encryptCommand);
         LoggerUtils::getAppLogger()->info("Finished encrypting backup file");
     }
 

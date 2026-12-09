@@ -13,7 +13,11 @@
  use EcclesiaCRM\Utils\InputUtils;
  use EcclesiaCRM\Utils\MiscUtils;
  use EcclesiaCRM\dto\Cart;
+ use EcclesiaCRM\PersonCustomMasterQuery;
+ use EcclesiaCRM\Utils\QueryParameterUtils;
 use EcclesiaCRM\SessionUser;
+
+require_once $sRootDocument . '/EcclesiaCRM/utils/QueryParameterUtils.php';
 
  //Loops through all the parameters and ensures validation rules have been followed
 function ValidateInput($rsParameters, $POST)
@@ -29,6 +33,10 @@ function ValidateInput($rsParameters, $POST)
     }
     while ($aRow = mysqli_fetch_array($rsParameters)) {
         extract($aRow);
+        if (!isset($POST[$qrp_Alias]) || !is_scalar($POST[$qrp_Alias])) {
+            $aErrorText[$qrp_Alias] = _('This value is required.');
+            continue;
+        }
 
         //Is the value required?
         if ($qrp_Required && strlen(trim($POST[$qrp_Alias])) < 1) {
@@ -59,7 +67,7 @@ function ValidateInput($rsParameters, $POST)
                         }
                     }
 
-                    $ret = InputUtils::LegacyFilterInput($POST[$qrp_Alias], 'int');
+                    $ret = (string)(int)$POST[$qrp_Alias];
                     break;
 
                 //Alpha validation
@@ -75,11 +83,11 @@ function ValidateInput($rsParameters, $POST)
                         $aErrorText[$qrp_Alias] = _('This value cannot be less than ') . $qrp_AlphaMinLength . _(' characters long');
                     }
 
-                    $ret = InputUtils::LegacyFilterInput($POST[$qrp_Alias]);
+                    $ret = (string)$POST[$qrp_Alias];
                     break;
 
                 default:
-                    $ret = InputUtils::LegacyFilterInput($POST[$qrp_Alias]);
+                    $ret = (string)$POST[$qrp_Alias];
                     break;
             }
 
@@ -93,8 +101,9 @@ function ValidateInput($rsParameters, $POST)
 }
 
 //Loops through the list of parameters and replaces their alias in the SQL with the value given for the parameter
-function ProcessSQL($vPOST, $qry_SQL, $rsParameters)
+function ProcessSQL($vPOST, $qry_SQL, $rsParameters, $iQueryID)
 {
+    $fragments = [];
     //Loop through the list of parameters
     if (mysqli_num_rows($rsParameters)) {
         mysqli_data_seek($rsParameters, 0);
@@ -103,20 +112,39 @@ function ProcessSQL($vPOST, $qry_SQL, $rsParameters)
         extract($aRow);
 
         if (!isset($vPOST[$qrp_Alias])) {
-            return "";
+            throw new InvalidArgumentException('Missing query parameter.');
         }
 
-        //Debugging code
-        if (SessionUser::getUser()->isAdmin()) {
-        ?>
-        <?= "--" . $qry_SQL ?><br>-- ~<?= $qrp_Alias ?>~<br>--<?= $vPOST[$qrp_Alias] ?><p>
-        <?php
+        if ((int)$iQueryID === 15 && $qrp_Alias === 'searchwhat') {
+            $options = MiscUtils::RunQuery('SELECT qpo_Value FROM queryparameteroptions_qpo WHERE qpo_qrp_ID = ' . (int)$qrp_ID);
+            $allowed = [];
+            while ($option = mysqli_fetch_assoc($options)) {
+                $allowed[] = $option['qpo_Value'];
+            }
+            if (!in_array($vPOST[$qrp_Alias], $allowed, true)) {
+                throw new InvalidArgumentException('Invalid query field.');
+            }
+            $fragments[$qrp_Alias] = $vPOST[$qrp_Alias];
+        } elseif (in_array((int)$iQueryID, [200, 201], true) && $qrp_Alias === 'custom') {
+            $field = $vPOST[$qrp_Alias];
+            if (!preg_match('/\A[A-Za-z0-9_]+\z/', $field)) {
+                throw new InvalidArgumentException('Invalid custom field.');
+            }
+            $customField = PersonCustomMasterQuery::create()->findOneByCustomField($field);
+            if ($customField === null || $customField->getCustomField() !== $field) {
+                throw new InvalidArgumentException('Unknown custom field.');
+            }
+            $fragments[$qrp_Alias] = '`' . $field . '`';
+        } elseif ((int)$iQueryID === 201 && $qrp_Alias === 'value') {
+            $value = strtoupper(trim($vPOST[$qrp_Alias]));
+            if (!in_array($value, ['NULL', 'NOT NULL'], true)) {
+                throw new InvalidArgumentException('Invalid null comparison.');
+            }
+            $fragments[$qrp_Alias] = $value;
         }
-        //Replace the placeholder with the parameter value
-        $qry_SQL = str_replace('~' . $qrp_Alias . '~', $vPOST[$qrp_Alias], $qry_SQL);
     }
 
-    return $qry_SQL;
+    return QueryParameterUtils::compile($qry_SQL, $vPOST, $fragments);
 }
 
 //Checks if a count is to be displayed, and displays it if required
@@ -134,10 +162,17 @@ function DisplayRecordCount($qry_Count, $rsQueryResults)
 }
 
 //Runs the parameterized SQL and display the results
-function DoQuery($cnInfoCentral, $aRowClass, $rsQueryResults, $qry_SQL, $iQueryID, $qry_Name, $qry_Count, $CSPNonce, $sRootPath) 
+function DoQuery($cnInfoCentral, $aRowClass, $rsQueryResults, $qry_SQL, $bindings, $iQueryID, $qry_Name, $qry_Count, $CSPNonce, $sRootPath)
 {
    //Run the SQL
-    $rsQueryResults = MiscUtils::RunQuery($qry_SQL); ?>
+    if ($bindings) {
+        mysqli_query($cnInfoCentral, "SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
+        $statement = mysqli_prepare($cnInfoCentral, $qry_SQL);
+        mysqli_stmt_execute($statement, $bindings);
+        $rsQueryResults = mysqli_stmt_get_result($statement);
+    } else {
+        $rsQueryResults = MiscUtils::RunQuery($qry_SQL);
+    } ?>
     <div class="card card-primary card-outline">
         <div class="card-header border-1 d-flex flex-wrap align-items-center justify-content-between">
             <h3 class="card-title mb-0"><i class="fas fa-table mr-1"></i><?= _($qry_Name) ?></h3>
@@ -528,14 +563,18 @@ if (isset($_POST['Submit']) || mysqli_num_rows($rsParameters) == 0) {
     if (count($aErrorText) == 0) {
         //No errors; process the SQL, run the query, and display the results
         DisplayQueryInfo($qry_Name, $qry_Description);
-        $qry_SQL = ProcessSQL($vPOST, $qry_SQL, $rsParameters);
+        try {
+            [$qry_SQL, $bindings] = ProcessSQL($vPOST, $qry_SQL, $rsParameters, $iQueryID);
+        } catch (InvalidArgumentException $exception) {
+            $qry_SQL = '';
+        }
         if (empty($qry_SQL)) {
             echo '<div class="alert alert-danger">' . _('An error occurred while processing the SQL for this query. Please check your parameter values and try again.') . '</div>';
             DisplayParameterForm($rsParameters, $iQueryID, $sRootPath);
             require $sRootDocument . '/Include/Footer.php';
             exit;
         } else {
-            DoQuery($cnInfoCentral, $aRowClass, $rsQueryResults, $qry_SQL, $iQueryID, $qry_Name, $qry_Count, $CSPNonce, $sRootPath);
+            DoQuery($cnInfoCentral, $aRowClass, $rsQueryResults, $qry_SQL, $bindings, $iQueryID, $qry_Name, $qry_Count, $CSPNonce, $sRootPath);
         }
     } else {
         //Yes, there were errors; re-display the parameter form (the DisplayParameterForm function will
