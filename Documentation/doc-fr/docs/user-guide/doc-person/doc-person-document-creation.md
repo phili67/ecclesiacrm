@@ -56,40 +56,10 @@ Cliquez l'icône
 2. les vidéos
       c'est en fait un document CKEditor classique qui a le type vidéo.
 
-      - Pour rajouter une vidéo Youtube, la procédure est complexe en raison de restriction forte youtube.
-      - Aller sur youtube
-
-        ![Screenshot](../../img/person/user35.png)
-
-      - cliquer sur le lien "Partager"
-
-        ![Screenshot](../../img/person/user36.png)
-
-      - cliquer sur le lien "Intégrer"
-
-        ![Screenshot](../../img/person/user37.png)
-
-      - Il faut copier le lien comme ci-dessous
-
-        ![Screenshot](../../img/person/user38.png)
-
-      - On revient sous EcclesiaCRM, et on créé un document comme au premier point en choisissant comme type : "Vidéo Classique"
-
-        ![Screenshot](../../img/person/user39.png)
-
-      - On clique l'icône
-
-        ![Screenshot](../../img/person/user40.png)
-
-      - Colle le lien en complétant
-
-       ![Screenshot](../../img/person/user41.png)
-
-      - On donne un nom au document
-
-      ![Screenshot](../../img/person/user42.png)
-
-      - voici le résultat
+      - Pour ajouter une vidéo YouTube, copiez son lien depuis YouTube.
+      - Dans l'éditeur, cliquez sur le bouton YouTube, collez le lien et cliquez sur « Insérer ».
+      - Pour modifier une vidéo, double-cliquez dessus et remplacez son lien. Vous pouvez aussi la sélectionner et cliquer sur le bouton YouTube.
+      - Enregistrez le document. La vidéo est intégrée via youtube-nocookie.com.
 
 3. les fichiers audios classiques
 
