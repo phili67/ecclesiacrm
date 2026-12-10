@@ -321,7 +321,7 @@ if (isset($_GET['typeProblem'])) {
     });
 </script>
 
-<script src="<?= $sRootPath ?>/skin/js/BadgeSticker.js"></script>
 <script src="<?= $sRootPath ?>/skin/js/group/groupbadge.js"></script>
+<script src="<?= $sRootPath ?>/skin/js/BadgeSticker.js"></script>
 
 <?php require $sRootDocument . '/Include/Footer.php'; ?>

@@ -1005,13 +1005,9 @@ class PeopleGroupController
             }
 
 
-            // Render and return pdf content as string
-            $file = SystemURLs::getDocumentRoot().'/tmp_attach/doc.pdf';            
-            
-            $content = $pdf->output($file, 'F');
-
+            $content = $pdf->output('', 'S');
             ob_flush();
-            ob_end_clean();            
+            ob_end_clean();
         
             $image = new \Imagick();
             if ($values->labeltype == 'Tractor') {
@@ -1019,17 +1015,14 @@ class PeopleGroupController
             } else {
                 $image->setResolution(144,144);
             }
-            $image->readImage($file.'[0]');
-            $image->setImageFormat( "jpg" );
-            $image->writeImage(SystemURLs::getDocumentRoot().'/tmp_attach/thumb.jpg'); 
+            $image->readImageBlob($content);
+            $image->setIteratorIndex(0);
+            $image->setImageFormat("jpg");
 
             $imageData = base64_encode($image->getImageBlob());
 
             $image->clear(); 
             $image->destroy();
-
-            unlink ($file);
-            unlink (SystemURLs::getDocumentRoot().'/tmp_attach/thumb.jpg');
 
             return $response->withJson(['success' => true, "imgData" => "data:image/jpg;base64,".$imageData]);
         }
