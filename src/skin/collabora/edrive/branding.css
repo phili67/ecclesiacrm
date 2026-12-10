@@ -7,6 +7,87 @@ html[data-theme=dark] .document-logo {
   background-size: 28px !important;
 }
 
+#toolbar-wrapper.hasnotebookbar {
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  margin: 4px 12px 0;
+  background-color: #ffffff !important;
+  border: 1px solid #b8c0c8;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+@media (max-width: 767px) {
+  #toolbar-wrapper.hasnotebookbar {
+    width: calc(100% - 12px);
+    margin: 4px 6px 0;
+  }
+}
+
+html[data-theme=dark] #toolbar-wrapper.hasnotebookbar {
+  background-color: var(--co-color-background-light) !important;
+  border-color: #555;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+
+html:not([data-theme=dark]) .main-nav.hasnotebookbar {
+  background-color: #f1f1f1 !important;
+}
+
+html:not([data-theme=dark]) body:has(#toolbar-wrapper.hasnotebookbar) {
+  background-color: #f1f1f1 !important;
+}
+
+html:not([data-theme=dark]) .main-nav.hasnotebookbar button.ui-tab.notebookbar {
+  color: #5f6368 !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+}
+
+html:not([data-theme=dark]) .main-nav.hasnotebookbar button.ui-tab.selected.notebookbar,
+html:not([data-theme=dark]) .main-nav.hasnotebookbar button.ui-tab.selected.notebookbar:hover {
+  color: #202124 !important;
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 #0082c9 !important;
+}
+
+html:not([data-theme=dark]) .main-nav.hasnotebookbar #document-name-input,
+html:not([data-theme=dark]) .main-nav.hasnotebookbar #menu-last-mod a,
+html:not([data-theme=dark]) .main-nav.hasnotebookbar #document-last-saved,
+html:not([data-theme=dark]) .main-nav.hasnotebookbar .document-title > label[for=document-name-input],
+html:not([data-theme=dark]) .main-nav.hasnotebookbar .lo-menu > li > a,
+html:not([data-theme=dark]) .main-nav.hasnotebookbar .lo-menu > li > a.has-submenu {
+  color: #5f6368 !important;
+}
+
+html:not([data-theme=dark]) .main-nav.hasnotebookbar #viewModeDropdown .unotoolbutton {
+  color: #5f6368 !important;
+  border-color: #d3d6da !important;
+  background-color: transparent !important;
+}
+
+html:not([data-theme=dark]) .main-nav.hasnotebookbar #viewModeDropdown,
+html:not([data-theme=dark]) .main-nav.hasnotebookbar #viewModeDropdown * {
+  color: #5f6368 !important;
+}
+
+html:not([data-theme=dark]) #viewModeDropdown .unolabel {
+  color: #5f6368 !important;
+}
+
+html:not([data-theme=dark]) #viewModeDropdown .arrowbackground {
+  border-left: 1px solid #d3d6da !important;
+}
+
+html:not([data-theme=dark]) #viewModeDropdown .unoarrow {
+  border-top: 5px solid #5f6368 !important;
+}
+
+html:not([data-theme=dark]) .notebookbar-shortcuts-bar .unoSave:not(.has-label) .unobutton img,
+html:not([data-theme=dark]) #Open_Local_Editor img {
+  filter: brightness(0) opacity(0.65);
+}
+
 #integrator-logo {
   flex: 0 0 128px;
   height: 96px;
