@@ -24,6 +24,9 @@ i18next.addResourceBundle(window.CRM.shortLocale, 'translation', window.CRM.i18k
 
 for (var ns in window.CRM.all_plugins_i18keys) {
     var new_ns_translation =  eval(window.CRM.all_plugins_i18keys[ns]);
+    if (new_ns_translation === undefined) {
+        continue;
+    }
     i18next.addResourceBundle(window.CRM.shortLocale, ns, new_ns_translation);
 }
 
