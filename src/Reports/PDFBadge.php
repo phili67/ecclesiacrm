@@ -23,6 +23,7 @@ use EcclesiaCRM\Reports\PDF_Badge;
 use EcclesiaCRM\Utils\InputUtils;
 use EcclesiaCRM\PersonQuery;
 use EcclesiaCRM\Utils\MiscUtils;
+use EcclesiaCRM\Utils\DocumentSecurityUtils;
 
 function GenerateLabels(&$pdf, $mainTitle, $secondTitle, $thirdTitle,$sFirstNameFontSize,$image, $title_red, $title_gren, $title_blue, $back_red, $back_gren, $back_blue,$sImagePosition)
 {
@@ -36,29 +37,22 @@ function GenerateLabels(&$pdf, $mainTitle, $secondTitle, $thirdTitle,$sFirstName
 
 // Main body of PHP file begins here
 
-if ( !empty($_FILES["stickerBadgeInputFile"]["name"]) ) {
-  $sImage = basename($_FILES["stickerBadgeInputFile"]["name"]);
-
-  $target_file = '../Images/background/' . basename($_FILES["stickerBadgeInputFile"]["name"]);
-
-  $file_type = $_FILES['stickerBadgeInputFile']['type']; //returns the mimetype
-
-  $allowed = array("image/jpeg", "image/png");
-  if(in_array($file_type, $allowed)) {
-    if (move_uploaded_file($_FILES['stickerBadgeInputFile']['tmp_name'], $target_file)) {
-    }
-
-    setcookie('imageSC', $sImage , time() + 60 * 60 * 24 * 90, '/');
-
-    $page = str_replace("/typeProblem/1","",$_SERVER['HTTP_REFERER']);
-
-    header('Location: ' . $page);
-
+if (isset($_POST['SubmitUpload']) || !empty($_FILES['stickerBadgeInputFile']['name'])) {
+  try {
+    $sImage = DocumentSecurityUtils::storeBadgeBackground($_FILES['stickerBadgeInputFile'] ?? [], __DIR__ . '/../Images/background');
+  } catch (InvalidArgumentException $exception) {
+    $page = str_replace('/typeProblem/1', '', $_SERVER['HTTP_REFERER']);
+    header('Location: ' . $page . '/typeProblem/1');
     exit;
+  } catch (RuntimeException $exception) {
+    error_log($exception->getMessage());
+    http_response_code(500);
+    exit('Unable to save badge image.');
   }
 
-  header('Location: ' . $_SERVER['HTTP_REFERER'] . "/typeProblem/1");
-
+  setcookie('image', $sImage, time() + 60 * 60 * 24 * 90, '/');
+  $page = str_replace('/typeProblem/1', '', $_SERVER['HTTP_REFERER']);
+  header('Location: ' . $page);
   exit;
 }
 
