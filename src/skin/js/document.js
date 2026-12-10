@@ -252,6 +252,7 @@ $(function() {
             message: BootboxContent(),
             title: dialogTitle,            
             size: 'extra-large',
+            scrollable: true,
             buttons: [
                 {
                     label: '<i class="fas fa-times"></i> ' + i18next.t("Close"),

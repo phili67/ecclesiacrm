@@ -3,6 +3,13 @@
 
 Ecclesia**CRM** use Slim 4.10.0 which allow to make api call to the restricted area of the CRM.
 
+Browser API calls use the authenticated session and a session-bound request token.
+For compatibility, the token is exposed as `window.CRM.jwtToken` and sent as a
+Bearer value; it is not the JWT and cannot authenticate without the session cookie.
+The server validates the JWT separately. Existing Bearer JWT clients still require
+an authenticated session. A script running in the application page can still act
+with the user's permissions, so preventing XSS remains essential.
+
 
 
 ## EVENTS & CALENDAR
@@ -1765,10 +1772,15 @@ Route | Method | function | Description
 
 Route | Method | function | Description
 ------|--------|----------|------------
-`/{query}` | GET | SearchController::class . ':quickSearch' | a search query. Returns all instances of Persons, Families, Groups, Deposits, Checks, Payments that match the search query
+`/quick/` | GET | SearchController::class . ':quickSearch' | a search query. Returns all instances of Persons, Families, Groups, Deposits, Checks, Payments that match the search query
 
 * `{ref}`->`string` :: query string as ref
 * `{ref}`->`string` :: query
+
+---
+Route | Method | function | Description
+------|--------|----------|------------
+`/{query}` | GET | SearchController::class . ':quickSearch' | No description
 
 ---
 Route | Method | function | Description
@@ -2576,20 +2588,11 @@ Route | Method | function | Description
 ---
 Route | Method | function | Description
 ------|--------|----------|------------
-`/updates` | GET | PluginsController::class . ':availableUpdates' | List available local plugin updates and version issues (admin role)
+`/addDashboardPlaces` | POST | PluginsController::class . ':addDashboardPlaces' | Check installed plugin versions and local migrations (admin role)
 
----
-Route | Method | function | Description
-------|--------|----------|------------
-`/upgrade-installed` | POST | PluginsController::class . ':upgradeInstalled' | Apply an installed plugin's local migrations (admin role)
-
-* JSON body: `id`, `installedVersion`, `availableVersion`
-
----
-Route | Method | function | Description
-------|--------|----------|------------
-`/addDashboardPlaces` | POST | PluginsController::class . ':addDashboardPlaces' | Place dashboard items plugins on the dashboard
-
+* `{ref}`->`int` :: id
+* `{ref}`->`string` :: installedVersion
+* `{ref}`->`string` :: availableVersion
 * `{ref}`->`array` :: dashBoardItems
 
 ---

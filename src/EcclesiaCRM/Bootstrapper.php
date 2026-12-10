@@ -337,6 +337,15 @@ namespace EcclesiaCRM
           $sessionName = 'CRM-'.md5(self::$rootPath);
           session_cache_limiter('private_no_expire:');
           session_name($sessionName);
+          $cookieParams = session_get_cookie_params();
+          session_set_cookie_params([
+              'lifetime' => $cookieParams['lifetime'],
+              'path' => $cookieParams['path'],
+              'domain' => $cookieParams['domain'],
+              'secure' => $cookieParams['secure'] || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+              'httponly' => true,
+              'samesite' => $cookieParams['samesite'] ?: 'Lax',
+          ]);
           session_start();
           self::$bootStrapLogger->debug("Session initialized: " . $sessionName);
       }

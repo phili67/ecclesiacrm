@@ -351,16 +351,20 @@ class MiscUtils
 
     public static function getFamilyList($sDirRoleHead, $sDirRoleSpouse, $classification = 0, $sSearchTerm = 0)
     {
+        $parameters = [];
         if ($classification) {
+            $parameters[':classification'] = $classification;
             if ($sSearchTerm) {
-                $whereClause = " WHERE per_cls_ID='" . $classification . "' AND fam_Name LIKE '%" . $sSearchTerm . "%' ";
+                $whereClause = ' WHERE per_cls_ID = :classification AND fam_Name LIKE :searchTerm ';
+                $parameters[':searchTerm'] = '%' . $sSearchTerm . '%';
             } else {
-                $whereClause = " WHERE per_cls_ID='" . $classification . "' ";
+                $whereClause = ' WHERE per_cls_ID = :classification ';
             }
             $sSQL = "SELECT fam_ID, fam_Name, fam_Address1, fam_City, fam_State FROM family_fam LEFT JOIN person_per ON fam_ID = per_fam_ID $whereClause ORDER BY fam_Name";
         } else {
             if ($sSearchTerm) {
-                $whereClause = " WHERE fam_Name LIKE '%" . $sSearchTerm . "%' ";
+                $whereClause = ' WHERE fam_Name LIKE :searchTerm ';
+                $parameters[':searchTerm'] = '%' . $sSearchTerm . '%';
             } else {
                 $whereClause = '';
             }
@@ -371,7 +375,7 @@ class MiscUtils
 
         // Get data for the form as it now exists..
         $pdoFamilies = $connection->prepare($sSQL);
-        $pdoFamilies->execute();
+        $pdoFamilies->execute($parameters);
 
         // Build Criteria for Head of Household
         if (!$sDirRoleHead) {

@@ -22,6 +22,7 @@ use EcclesiaCRM\Bootstrapper;
 
 use EcclesiaCRM\Utils\MiscUtils;
 use EcclesiaCRM\Utils\DocumentSecurityUtils;
+use EcclesiaCRM\Slim\Middleware\SessionJwtMiddleware;
 
 use EcclesiaCRM\Theme;
 use EcclesiaCRM\Utils\GeoUtils;
@@ -226,7 +227,8 @@ function Header_body_scripts()
             bHtmlSourceEditor: <?= SessionUser::getUser()->isHtmlSourceEditorEnabled()?'true':'false' ?>,
             all_plugins_i18keys: <?= $pluginInfos['pluginNames'] ?>,
             isMailerAvailable: <?= $pluginInfos['isMailerAvalaible'] ?>,
-            jwtToken: '<?= SessionUser::getUser()->getJwtTokenForApi() ?>',
+            // Legacy property name used by existing API clients; this is a session-bound request token, not a JWT.
+            jwtToken: <?= json_encode(SessionJwtMiddleware::getClientToken(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
             csrfToken: <?= json_encode(DocumentSecurityUtils::getCsrfToken(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
             plugin: {
                 dataTable : {

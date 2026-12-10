@@ -31,7 +31,7 @@ if (!empty($argv[1])) {
 	$input = new stdClass();
 	
 	for ($i=1;$i<$argc;$i++) {
-		$arguments = explode ("=", $argv[$i]);
+		$arguments = explode ("=", $argv[$i], 2);
 
 		switch ($i) {
 			case 1:
@@ -42,6 +42,10 @@ if (!empty($argv[1])) {
 				break;
 			default:
 				$input->{$arguments[0]} = $arguments[1];
+		}
+
+		if (isset($input->passwordStdin) && $input->passwordStdin === 'true') {
+			$input->password = stream_get_contents(STDIN);
 		}
 		
 	}

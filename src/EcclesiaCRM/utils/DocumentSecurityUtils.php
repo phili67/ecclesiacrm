@@ -133,21 +133,75 @@ class DocumentSecurityUtils
         return '/' . $folderName;
     }
 
-    public static function isAllowedUpload(string $fileName, string $tmpFileName): bool
+    public static function isAllowedUpload(string $fileName, string $tmpFileName, $restricted = true): bool
     {
         $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
         $sanitizedExtension = strtolower(MiscUtils::SanitizeExtension($extension));
 
-        if ($extension === '' || $extension !== $sanitizedExtension || in_array($extension, self::FORBIDDEN_UPLOAD_EXTENSIONS, true)) {
+        if ($restricted && ($extension === '' || $extension !== $sanitizedExtension || in_array($extension, self::FORBIDDEN_UPLOAD_EXTENSIONS, true))) {
             return false;
         }
 
         $mimeType = self::detectUploadMimeType($tmpFileName);
-        if ($mimeType !== '' && in_array($mimeType, self::FORBIDDEN_UPLOAD_MIME_TYPES, true)) {
+        if ($restricted && $mimeType !== '' && in_array($mimeType, self::FORBIDDEN_UPLOAD_MIME_TYPES, true)) {
             return false;
         }
 
         return true;
+    }
+
+    public static function storeBadgeBackground(array $upload, string $directory): string
+    {
+        $name = $upload['name'] ?? null;
+        $temporaryFile = $upload['tmp_name'] ?? null;
+        if (($upload['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($name)
+            || !is_string($temporaryFile) || !is_uploaded_file($temporaryFile)) {
+            throw new \InvalidArgumentException('Invalid badge image upload.');
+        }
+
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $allowedTypes = ['jpg' => IMAGETYPE_JPEG, 'jpeg' => IMAGETYPE_JPEG, 'png' => IMAGETYPE_PNG];
+        $imageInfo = getimagesize($temporaryFile);
+        $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->file($temporaryFile);
+        if (!isset($allowedTypes[$extension]) || $imageInfo === false
+            || $imageInfo[2] !== $allowedTypes[$extension]
+            || $mimeType !== ($imageInfo[2] === IMAGETYPE_PNG ? 'image/png' : 'image/jpeg')) {
+            throw new \InvalidArgumentException('Badge image must be a JPEG or PNG.');
+        }
+
+        $image = $imageInfo[2] === IMAGETYPE_PNG
+            ? imagecreatefrompng($temporaryFile)
+            : imagecreatefromjpeg($temporaryFile);
+        if ($image === false) {
+            throw new \InvalidArgumentException('Badge image could not be decoded.');
+        }
+
+        $baseName = preg_replace('/[^A-Za-z0-9_-]+/', '_', pathinfo($name, PATHINFO_FILENAME));
+        $baseName = trim(substr($baseName, 0, 80), '_');
+        $storedName = ($baseName !== '' ? $baseName : 'badge') . '-' . bin2hex(random_bytes(16))
+            . ($imageInfo[2] === IMAGETYPE_PNG ? '.png' : '.jpg');
+        $path = rtrim($directory, '/') . '/' . $storedName;
+        $file = fopen($path, 'x');
+        if ($file === false) {
+            throw new \RuntimeException('Unable to create badge image.');
+        }
+
+        if ($imageInfo[2] === IMAGETYPE_PNG) {
+            imagealphablending($image, false);
+            imagesavealpha($image, true);
+            $saved = imagepng($image, $file);
+        } else {
+            $saved = imagejpeg($image, $file);
+        }
+        $closed = fclose($file);
+        if (!$saved || !$closed) {
+            if (!unlink($path)) {
+                error_log('Unable to remove incomplete badge image: ' . $path);
+            }
+            throw new \RuntimeException('Unable to save badge image.');
+        }
+
+        return $storedName;
     }
 
     public static function encodeUrlPath(string $path): string

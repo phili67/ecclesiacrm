@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -10563,7 +10563,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>/{query}</code></td>
+<td><code>/quick/</code></td>
 <td>GET</td>
 <td>SearchController::class . ':quickSearch'</td>
 <td>a search query. Returns all instances of Persons, Families, Groups, Deposits, Checks, Payments that match the search query</td>
@@ -10574,6 +10574,25 @@
 <li><code>{ref}</code>-&gt;<code>string</code> :: query string as ref</li>
 <li><code>{ref}</code>-&gt;<code>string</code> :: query</li>
 </ul>
+<hr />
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Method</th>
+<th>function</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/{query}</code></td>
+<td>GET</td>
+<td>SearchController::class . ':quickSearch'</td>
+<td>No description</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <table>
 <thead>
@@ -12899,11 +12918,14 @@
 <td><code>/addDashboardPlaces</code></td>
 <td>POST</td>
 <td>PluginsController::class . ':addDashboardPlaces'</td>
-<td>Place dashboard items plugins on the dashboard</td>
+<td>Check installed plugin versions and local migrations (admin role)</td>
 </tr>
 </tbody>
 </table>
 <ul>
+<li><code>{ref}</code>-&gt;<code>int</code> :: id</li>
+<li><code>{ref}</code>-&gt;<code>string</code> :: installedVersion</li>
+<li><code>{ref}</code>-&gt;<code>string</code> :: availableVersion</li>
 <li><code>{ref}</code>-&gt;<code>array</code> :: dashBoardItems</li>
 </ul>
 <hr />
@@ -14183,7 +14205,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": [], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

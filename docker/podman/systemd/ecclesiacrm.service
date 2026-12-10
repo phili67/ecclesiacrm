@@ -1,0 +1,17 @@
+[Unit]
+Description=EcclesiaCRM Podman stack
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=%h/ecclesiacrm
+EnvironmentFile=%h/ecclesiacrm/.env
+ExecStart=/usr/bin/podman-compose --in-pod false -p ${STACK_NAME} -f compose.yaml up -d
+ExecStop=/usr/bin/podman-compose --in-pod false -p ${STACK_NAME} -f compose.yaml stop
+TimeoutStartSec=0
+TimeoutStopSec=180
+
+[Install]
+WantedBy=default.target

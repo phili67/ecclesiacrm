@@ -20,6 +20,13 @@
     const pendingDestructions = new Map();
     const editorIds = new WeakMap();
     let mathJaxPromise = null;
+    const youtubeUrlPatterns = [
+        /^(?:m\.)?youtube\.com\/watch\?v=([\w-]+)(?:&t=(\d+))?/,
+        /^(?:m\.)?youtube\.com\/shorts\/([\w-]+)(?:\?t=(\d+))?/,
+        /^(?:m\.)?youtube\.com\/v\/([\w-]+)(?:\?t=(\d+))?/,
+        /^youtube\.com\/embed\/([\w-]+)(?:\?start=(\d+))?/,
+        /^youtu\.be\/([\w-]+)(?:\?t=(\d+))?/
+    ];
 
     if (!CK || !CK.ClassicEditor) {
         throw new Error('CKEditor 5 must be loaded before ckeditorextension.js.');
@@ -162,7 +169,7 @@
         }
 
          if (preset === 'event') {
-            return ['undo', 'redo', '|','bold', 'italic', 'underline', '|', 'fontFamily', 'fontSize', 'fontColor',  '|', 'alignment', 'link','|', 'insertTable', 'mediaEmbed', 'insertVideo', '|', 'emoji'];
+            return ['undo', 'redo', '|','bold', 'italic', 'underline', '|', 'fontFamily', 'fontSize', 'fontColor',  '|', 'alignment', 'link','|', 'insertTable', 'mediaEmbed', 'insertYouTube', 'insertVideo', '|', 'emoji'];
         }
 
         const toolbar = [
@@ -172,7 +179,7 @@
             'bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'removeFormat', '|',
             'alignment', 'outdent', 'indent', 'numberedList', 'bulletedList', 'blockQuote', '|',
             'link',
-            'insertTable', 'mediaEmbed', 'insertVideo', //'htmlEmbed',
+            'insertTable', 'mediaEmbed', 'insertYouTube', 'insertVideo', //'htmlEmbed',
             'horizontalLine', 'pageBreak', 'specialCharacters', 'emoji'
         ];
 
@@ -509,7 +516,7 @@
         });
     }
 
-    function addButton(editor, name, label, icon, callback) {
+    function addButton(editor, name, label, icon, callback, commandName) {
         editor.ui.componentFactory.add(name, function (locale) {
             const button = new CK.ButtonView(locale);
             button.extendTemplate({
@@ -523,6 +530,9 @@
                 icon: icon,
                 withText: false
             });
+            if (commandName) {
+                button.bind('isEnabled').to(editor.commands.get(commandName), 'isEnabled');
+            }
             button.on('execute', callback);
             return button;
         });
@@ -1139,6 +1149,73 @@
                 });
             });
 
+            const openYouTubeDialog = function () {
+                    const selectedMedia = editor.model.document.selection.getSelectedElement();
+                    const media = selectedMedia && selectedMedia.is('element', 'media') ? selectedMedia : null;
+                    const mediaCommand = editor.commands.get('mediaEmbed');
+                    window.bootbox.prompt({
+                        title: dialogTitle('fa-video', i18next.t('Video URL') + ' YouTube'),
+                        className: 'crm-ckeditor-dialog',
+                        value: media ? mediaCommand.value : '',
+                        buttons: {
+                            cancel: dialogButton('fa-times', i18next.t('Cancel'), 'btn-secondary'),
+                            confirm: dialogButton('fa-check', i18next.t(media ? 'Save' : 'Insert'), 'btn-primary')
+                        },
+                        callback: function (source) {
+                            if (source === null) {
+                                return;
+                            }
+                            const value = source.trim();
+                            let url;
+                            try {
+                                url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : 'https://' + value);
+                            } catch (error) {
+                                reportEditorError(new Error(i18next.t('Please enter a valid video URL.')));
+                                return false;
+                            }
+                            const rawUrl = (url.hostname + url.pathname + url.search).replace(/^www\./, '');
+                            if ((url.protocol !== 'http:' && url.protocol !== 'https:') ||
+                                url.username || url.password || url.port ||
+                                !youtubeUrlPatterns.some(function (pattern) { return pattern.test(rawUrl); })) {
+                                reportEditorError(new Error(i18next.t('Please enter a valid video URL.')));
+                                return false;
+                            }
+                            if (media) {
+                                editor.model.change(function (writer) {
+                                    writer.setSelection(media, 'on');
+                                });
+                            }
+                            editor.execute('mediaEmbed', url.href);
+                            editor.editing.view.focus();
+                        }
+                    });
+                };
+            addButton(editor, 'insertYouTube', i18next.t('Insert video') + ' YouTube',
+                '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22 7.2a2.8 2.8 0 0 0-2-2C18.2 4.7 12 4.7 12 4.7s-6.2 0-8 .5a2.8 2.8 0 0 0-2 2 29 29 0 0 0 0 9.6 2.8 2.8 0 0 0 2 2c1.8.5 8 .5 8 .5s6.2 0 8-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 0-9.6ZM10 15.5v-7l6 3.5Z"/></svg>',
+                openYouTubeDialog, 'mediaEmbed');
+
+            editor.editing.view.addObserver(CK.ClickObserver);
+            this.listenTo(editor.editing.view.document, 'click', function (event, data) {
+                if (data.domEvent.detail !== 2 || editor.isReadOnly) {
+                    return;
+                }
+                const figure = data.target.getAncestors({includeSelf: true, parentFirst: true})
+                    .find(function (node) { return node.is('element', 'figure'); });
+                const media = figure && editor.editing.mapper.toModelElement(figure);
+                const url = media && media.is('element', 'media') && media.getAttribute('url');
+                const rawUrl = typeof url === 'string'
+                    ? url.replace(/^https?:\/\//i, '').replace(/^www\./i, '')
+                    : '';
+                if (!youtubeUrlPatterns.some(function (pattern) { return pattern.test(rawUrl); })) {
+                    return;
+                }
+                data.preventDefault();
+                editor.model.change(function (writer) {
+                    writer.setSelection(media, 'on');
+                });
+                openYouTubeDialog();
+            }, {priority: 'low'});
+
             addButton(editor, 'insertVideo', i18next.t('Insert video'), CK.IconMedia, function () {
                 const form = document.createElement('div');
                 const fields = {};
@@ -1388,7 +1465,21 @@
                             {name: 'a', attributes: ['href', 'target', 'rel', 'name']}
                         ].concat(Array.isArray(options.htmlSupportAllow) ? options.htmlSupportAllow : [])
                     },
-                    mediaEmbed: {previewsInData: true}
+                    mediaEmbed: {
+                        previewsInData: true,
+                        removeProviders: ['youtube'],
+                        extraProviders: [{
+                            name: 'crmYoutube',
+                            url: youtubeUrlPatterns,
+                            html: function (match) {
+                                const start = match[2] ? '?start=' + match[2] : '';
+                                return '<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;">' +
+                                    '<iframe src="https://www.youtube-nocookie.com/embed/' + match[1] + start + '" ' +
+                                    'style="position:absolute;top:0;left:0;width:100%;height:100%;" ' +
+                                    'frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>';
+                            }
+                        }]
+                    }
                 };
 
                 const modal = element.closest('.modal');

@@ -3,6 +3,14 @@
 
 Ecclesia**CRM** use Slim 4.10.0 which allow to make api call to the restricted area of the CRM.
 
+Les appels API du navigateur utilisent la session authentifiee et un jeton de
+requete lie a cette session. Pour compatibilite, ce jeton est expose sous le nom
+`window.CRM.jwtToken` et envoye comme valeur Bearer : ce n'est pas le JWT et il ne
+permet pas de s'authentifier sans le cookie de session. Le serveur verifie le JWT
+separement. Les clients Bearer JWT existants ont toujours besoin d'une session
+authentifiee. Un script execute dans la page peut toujours agir avec les droits de
+l'utilisateur : la prevention des XSS reste donc indispensable.
+
 
 
 ## EVENTS & CALENDAR
@@ -1765,10 +1773,15 @@ Route | Method | function | Description
 
 Route | Method | function | Description
 ------|--------|----------|------------
-`/{query}` | GET | SearchController::class . ':quickSearch' | a search query. Returns all instances of Persons, Families, Groups, Deposits, Checks, Payments that match the search query
+`/quick/` | GET | SearchController::class . ':quickSearch' | a search query. Returns all instances of Persons, Families, Groups, Deposits, Checks, Payments that match the search query
 
 * `{ref}`->`string` :: query string as ref
 * `{ref}`->`string` :: query
+
+---
+Route | Method | function | Description
+------|--------|----------|------------
+`/{query}` | GET | SearchController::class . ':quickSearch' | No description
 
 ---
 Route | Method | function | Description
@@ -2574,22 +2587,13 @@ Route | Method | function | Description
 `/upgrade` | POST | PluginsController::class . ':upgrade' | update/upgrade a plugin (admin role), post $_FILES['pluginFile']
 
 ---
-Route | Méthode | fonction | Description
-------|---------|----------|------------
-`/updates` | GET | PluginsController::class . ':availableUpdates' | Liste les mises à jour locales et les incohérences de version des plugins (administrateur)
-
----
-Route | Méthode | fonction | Description
-------|---------|----------|------------
-`/upgrade-installed` | POST | PluginsController::class . ':upgradeInstalled' | Exécute les migrations locales d'un plugin installé (administrateur)
-
-* Corps JSON : `id`, `installedVersion`, `availableVersion`
-
----
 Route | Method | function | Description
 ------|--------|----------|------------
-`/addDashboardPlaces` | POST | PluginsController::class . ':addDashboardPlaces' | Place dashboard items plugins on the dashboard
+`/addDashboardPlaces` | POST | PluginsController::class . ':addDashboardPlaces' | Check installed plugin versions and local migrations (admin role)
 
+* `{ref}`->`int` :: id
+* `{ref}`->`string` :: installedVersion
+* `{ref}`->`string` :: availableVersion
 * `{ref}`->`array` :: dashBoardItems
 
 ---

@@ -1,0 +1,9 @@
+[Unit]
+Description=EcclesiaCRM HTTP socket
+
+[Socket]
+ListenStream=0.0.0.0:80
+Service=ecclesiacrm-http.service
+
+[Install]
+WantedBy=sockets.target

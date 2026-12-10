@@ -239,7 +239,7 @@ $sessionLogoPath = $sRootPath . '/icon-large.png';
             <form class="form-signin" role="form" method="post" name="LoginForm" action="<?= $sRootPath ?>/session/login">
                 <div class="form-group has-feedback">
                     <div class="input-group">
-                        <input type="text" name="User" class= "form-control form-control-sm" value="<?= $urlUserName ?>"
+                        <input type="text" name="User" class= "form-control form-control-sm" value="<?= htmlspecialchars((string)$urlUserName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
                             placeholder="<?= _('Email/Username') ?>" required>
                         <input type="hidden" name="iLoginType" class="form-control form-control-sm" value="<?= $type ?>">
 
@@ -253,7 +253,7 @@ $sessionLogoPath = $sRootPath . '/icon-large.png';
                 <div class="form-group has-feedback">
                     <div class="input-group">
                         <input type="password" name="Password" id="inputPassword" class= "form-control form-control-sm"
-                            placeholder="<?= _('Password') ?>" value="<?= $urlPassword ?>">
+                            placeholder="<?= _('Password') ?>" value="<?= htmlspecialchars((string)$urlPassword, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                         <div class="input-group-append" style="cursor: pointer;">
                             <button tabindex="100" title="Click here to show/hide password" class="input-group-text" type="button">
                                 <i id="visibilitySwitch" class="icon-eye-open fa fa-eye"></i>
@@ -334,7 +334,7 @@ $sessionLogoPath = $sRootPath . '/icon-large.png';
         ?>
     </div>
 
-    <div class="lockscreen-name text-center"><?= $urlUserName ?></div>
+    <div class="lockscreen-name text-center"><?= htmlspecialchars((string)$urlUserName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
 
     <form class="lockscreen-credentials" role="form" method="post" name="LoginForm" action="<?= $sRootPath ?>/session/login">
         <div class="lockscreen-item lockscreen-item-pos">
@@ -352,11 +352,11 @@ $sessionLogoPath = $sRootPath . '/icon-large.png';
             <!-- lockscreen credentials (contains the form) -->
             <div class="lockscreen-credentials">
                 <div class="input-group">
-                    <input type="hidden" name="User" class="form-control form-control-sm" value="<?= $urlUserName ?>">
+                    <input type="hidden" name="User" class="form-control form-control-sm" value="<?= htmlspecialchars((string)$urlUserName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                     <input type="hidden" name="iLoginType" class="form-control form-control-sm" value="<?= $type ?>">
 
                     <input type="password" name="Password" class= "form-control form-control-sm"
-                        placeholder="<?= _('Password') ?>" value="<?= $urlPassword ?>" >
+                        placeholder="<?= _('Password') ?>" value="<?= htmlspecialchars((string)$urlPassword, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" >
                     <div class="input-group-append"><button type="submit" class="btn btn-default"><i class="fas fa-arrow-right text-muted"></i></button></div>
                 </div>
             </div>

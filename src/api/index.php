@@ -11,6 +11,7 @@ use Slim\Middleware\ContentLengthMiddleware;
 use DI\Container;
 
 use EcclesiaCRM\Slim\Middleware\VersionMiddleware;
+use EcclesiaCRM\Slim\Middleware\SessionJwtMiddleware;
 use JimTools\JwtAuth\Middleware\JwtAuthentication;
 use JimTools\JwtAuth\Options;
 use JimTools\JwtAuth\Rules\RequestPathRule;
@@ -87,6 +88,8 @@ $app->add(new JwtAuthentication(
     $jwtDecoder,
     [new RequestPathRule(paths: [SystemURLs::getRootPath().'/api'], ignore: $jwtIgnoreRoutes)]
 ));
+
+$app->add(new SessionJwtMiddleware(SessionUser::getUser()->getJwtTokenForApi()));
 
 // Set up
 dependencies::install($container);

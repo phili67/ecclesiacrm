@@ -19,7 +19,7 @@ $csp = array(
     "img-src 'self' 'nonce-".SystemURLs::getCSPNonce()."' www.google.com maps.gstatic.com maps.googleapis.com r.bing.com a.tile.openstreetmap.org b.tile.openstreetmap.org c.tile.openstreetmap.org www.bing.com t.ssl.ak.dynamic.tiles.virtualearth.net data:",
     "media-src 'self' https:",
     "script-src-elem 'self' 'unsafe-inline' ",
-    "frame-src 'self' www.youtube.com 8x8.vc",
+    "frame-src 'self' www.youtube.com www.youtube-nocookie.com 8x8.vc",
     "font-src 'self' fonts.gstatic.com",
     "connect-src 'self' ibibles.net www.bing.com  nominatim.openstreetmap.org cke4.ckeditor.com maps.googleapis.com",
     "report-uri ".$actual_link.SystemURLs::getRootPath()."/api/system/csp-report"
