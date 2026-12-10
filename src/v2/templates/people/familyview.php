@@ -618,23 +618,15 @@ $sFamilyEmails = [];
                                                             <?php
                                                             if ((SessionUser::getUser()->isNotesEnabled()) && (isset($item["editLink"]) || isset($item["deleteLink"])) && $item['slim']) {
                                                             ?>
-                                                                &nbsp;
-                                                                <?php
-                                                                if (isset($item["editLink"])) {
-                                                                ?>
-                                                                    <?= $item["editLink"] ?>
-                                                                    <span class="btn btn-sm btn-outline-primary py-0 px-1"><i class="fas fa-edit"></i></span>
-                                                                    </a>
-                                                                <?php
-                                                                }
-
-                                                                if (isset($item["deleteLink"])) {
-                                                                ?>
-                                                                    <?= $item["deleteLink"] ?>
-                                                                    <span class="btn btn-sm btn-outline-danger py-0 px-1"><i class="fas fa-trash-alt"></i></span>
-                                                            <?php
-                                                                }
-                                                            } ?>
+                                                                <span class="btn-group btn-group-sm ml-2" role="group">
+                                                                    <?php if (isset($item["editLink"])) { ?>
+                                                                        <?= $item["editLink"] ?>
+                                                                    <?php } ?>
+                                                                    <?php if (isset($item["deleteLink"])) { ?>
+                                                                        <?= $item["deleteLink"] ?>
+                                                                    <?php } ?>
+                                                                </span>
+                                                            <?php } ?>
                                                         </span>
 
                                                         <h3 class="timeline-header border-0 font-weight-bold">
