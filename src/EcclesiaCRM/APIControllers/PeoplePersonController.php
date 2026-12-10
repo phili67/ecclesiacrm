@@ -238,6 +238,10 @@ class PeoplePersonController
     }
 
     public function volunteersDelete(ServerRequest $request, Response $response, array $args): Response {
+        if (!SessionUser::getUser()->isEditRecordsEnabled()) {
+            return $response->withStatus(403);
+        }
+
         $input = (object)$request->getParsedBody();
 
         if ( isset ($input->personId) && isset ($input->volunteerOpportunityId) ){
@@ -261,6 +265,10 @@ class PeoplePersonController
     }
 
     public function volunteersAdd(ServerRequest $request, Response $response, array $args): Response {
+        if (!SessionUser::getUser()->isEditRecordsEnabled()) {
+            return $response->withStatus(403);
+        }
+
         $input = (object)$request->getParsedBody();
 
         if ( isset ($input->personId) && isset ($input->volID) ){

@@ -36,9 +36,24 @@ class VolunteerOpportunityController {
         $this->container = $container;
     }
 
+    private function canManageVolunteerOpportunity($volID): bool
+    {
+        $user = SessionUser::getUser();
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        $volunteerOpportunity = VolunteerOpportunityQuery::create()->findPk($volID);
+        return $volunteerOpportunity !== null
+            && $user->isManageVolunteersEnabled($volunteerOpportunity->getId());
+    }
+
     public function settingsActiveValue (ServerRequest $request, Response $response, array $args): Response {
         $volID = $args['volID'];
         $flag = $args['value'];
+        if (!$this->canManageVolunteerOpportunity($volID)) {
+            return $response->withStatus(403);
+        }
         if ($flag == "true" || $flag == "false") {
             $vol = VolunteerOpportunityQuery::create()->findOneById($volID);
             if (!is_null($vol)) {
@@ -54,6 +69,10 @@ class VolunteerOpportunityController {
     }
 
     public function settingsManagersValue (ServerRequest $request, Response $response, array $args): Response {
+        if (!SessionUser::getUser()->isAdmin()) {
+            return $response->withStatus(403);
+        }
+
         $volID = $args['volID'];
         $flag = $args['value'];
         if ($flag == "true" || $flag == "false") {
@@ -107,6 +126,9 @@ class VolunteerOpportunityController {
     public function settingsEmailExportValue(ServerRequest $request, Response $response, array $args): Response {
         $volID = $args['volID'];
         $flag = $args['value'];
+        if (!$this->canManageVolunteerOpportunity($volID)) {
+            return $response->withStatus(403);
+        }
         if ($flag == "true" || $flag == "false") {
             $vol = VolunteerOpportunityQuery::create()->findOneById($volID);
             if (!is_null($vol)) {
@@ -412,6 +434,10 @@ class VolunteerOpportunityController {
     {
         $input = (object)$request->getParsedBody();
 
+        if (!isset($input->volID) || !$this->canManageVolunteerOpportunity($input->volID)) {
+            return $response->withStatus(403);
+        }
+
         if (isset ($input->volID) && isset($input->PersonID) ) {
 
             $person = PersonVolunteerOpportunityQuery::create()
@@ -435,6 +461,10 @@ class VolunteerOpportunityController {
     {
         $input = (object)$request->getParsedBody();
 
+        if (!isset($input->volID) || !$this->canManageVolunteerOpportunity($input->volID)) {
+            return $response->withStatus(403);
+        }
+
         if (isset ($input->volID) && isset($input->PersonID) ) {
 
             $vol = PersonVolunteerOpportunityQuery::create()
@@ -454,6 +484,10 @@ class VolunteerOpportunityController {
     public function removePersons(ServerRequest $request, Response $response, array $args): Response
     {
         $input = (object)$request->getParsedBody();
+
+        if (!isset($input->volID) || !$this->canManageVolunteerOpportunity($input->volID)) {
+            return $response->withStatus(403);
+        }
 
         if (isset ($input->volID) && isset($input->Persons) ) {
 
@@ -476,6 +510,10 @@ class VolunteerOpportunityController {
     public function removeAllMembers(ServerRequest $request, Response $response, array $args): Response
     {
         $input = (object)$request->getParsedBody();
+
+        if (!isset($input->volId) || !$this->canManageVolunteerOpportunity($input->volId)) {
+            return $response->withStatus(403);
+        }
 
         if (isset ($input->volId) ) {
 
