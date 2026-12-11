@@ -3,3 +3,4 @@ Options -Indexes
 <FilesMatch "(?i)\.(php[0-9]*|phps|phtml|phar|pl|py|pyc|pyo|jsp|asp|aspx|htm|html|shtml|sh|cgi|jar|js|exe|com|bash|rb|ahk|apk)(\.|$)">
     Require all denied
 </FilesMatch>
+
