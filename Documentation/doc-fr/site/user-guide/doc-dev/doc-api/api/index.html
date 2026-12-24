@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -5535,6 +5535,13 @@
 <h1 id="ecclesiacrm-documentation-de-lapi"><center><big>Ecclesia<strong>CRM</strong> documentation de l'API</big></center><a class="headerlink" href="#ecclesiacrm-documentation-de-lapi" title="Permanent link">&para;</a></h1>
 <hr />
 <p>Ecclesia<strong>CRM</strong> use Slim 4.10.0 which allow to make api call to the restricted area of the CRM.</p>
+<p>Les appels API du navigateur utilisent la session authentifiee et un jeton de
+requete lie a cette session. Pour compatibilite, ce jeton est expose sous le nom
+<code>window.CRM.jwtToken</code> et envoye comme valeur Bearer : ce n'est pas le JWT et il ne
+permet pas de s'authentifier sans le cookie de session. Le serveur verifie le JWT
+separement. Les clients Bearer JWT existants ont toujours besoin d'une session
+authentifiee. Un script execute dans la page peut toujours agir avec les droits de
+l'utilisateur : la prevention des XSS reste donc indispensable.</p>
 <h2 id="events-calendar">EVENTS &amp; CALENDAR<a class="headerlink" href="#events-calendar" title="Permanent link">&para;</a></h2>
 <h2 id="api-calendar">API "calendar"<a class="headerlink" href="#api-calendar" title="Permanent link">&para;</a></h2>
 <p>in route : "/api/routes/calendar/calendar-calendarV2.php"</p>
