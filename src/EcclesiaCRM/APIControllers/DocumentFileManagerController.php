@@ -173,7 +173,7 @@ class DocumentFileManagerController
 
         $realUserID = SessionUser::getUser()->getPersonId();
 
-        if (SessionUser::getUser()->isEDriveEnabled() and is_null($user) || $realUserID != $args['personID']) {// in the case the user is null
+        if (!SessionUser::getUser()->isEDriveEnabled() || is_null($user) || (int)$realUserID !== (int)$args['personID']) {
             return $response->withJson(["files" => [] ]);
         }
 

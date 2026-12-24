@@ -24,13 +24,13 @@ namespace EcclesiaCRM {
     class User
     {
         public string $currentPath = '/';
-        public function __construct(private string $name, private string $root) {}
+        public function __construct(private string $name, private string $root, private bool $eDriveEnabled = true) {}
         public function getUserName(): string { return $this->name; }
         public function getUserRootDir(): string { return $this->root; }
         public function getUserDir(): string { return $this->root . '/' . $this->name; }
         public function getCurrentpath(): string { return $this->currentPath; }
         public function getPersonId(): int { return 7; }
-        public function isEDriveEnabled(): bool { return true; }
+        public function isEDriveEnabled(): bool { return $this->eDriveEnabled; }
     }
     class SessionUser
     {
@@ -41,7 +41,14 @@ namespace EcclesiaCRM {
     class UserQuery
     {
         public static function create(): self { return new self(); }
-        public function findPk($id): ?User { return $id == 7 ? SessionUser::$user : null; }
+        public function findPk($id): ?User
+        {
+            return match ((int)$id) {
+                7 => SessionUser::$user,
+                8 => new User('bob', 'private/userdir/bob-key'),
+                default => null
+            };
+        }
         public function findOneByPersonId($id): ?User { return $this->findPk($id); }
     }
     class NoteQuery
@@ -146,6 +153,8 @@ namespace {
     $root = sys_get_temp_dir() . '/edrive-readonly-' . bin2hex(random_bytes(8));
     SystemURLs::$root = $root;
     mkdir($root . '/private/userdir/key/alice', 0777, true);
+    mkdir($root . '/private/userdir/bob-key/bob', 0777, true);
+    file_put_contents($root . '/private/userdir/bob-key/bob/private.txt', 'private');
     mkdir($root . '/shared/sub', 0777, true);
     file_put_contents($root . '/shared/sub/file.docx', 'document');
     symlink($root . '/shared', $root . '/private/userdir/key/alice/read');
@@ -160,6 +169,12 @@ namespace {
         $fileManager = (new \ReflectionClass(DocumentFileManagerController::class))->newInstanceWithoutConstructor();
         $shareController = (new \ReflectionClass(DocumentShareController::class))->newInstanceWithoutConstructor();
         $canShare = new \ReflectionMethod(DocumentShareController::class, 'canModifySabreShares');
+
+        SessionUser::$user = new User('alice', 'private/userdir/key', false);
+        $response = $fileManager->getAllFileNoteForPerson(new ServerRequest(), new Response(), ['personID' => 8]);
+        expect($response->body['files'] === [], 'Users without eDrive access must not list another user files');
+        SessionUser::$user = new User('alice', 'private/userdir/key');
+
         foreach (['read' => true, 'write' => false] as $folder => $locked) {
             SessionUser::$user->currentPath = '/' . $folder . '/sub/';
             $response = $fileManager->getAllFileNoteForPerson(new ServerRequest(), new Response(), ['personID' => 7]);
@@ -186,8 +201,11 @@ namespace {
         unlink($root . '/private/userdir/key/alice/read');
         unlink($root . '/private/userdir/key/alice/write');
         unlink($root . '/shared/sub/file.docx');
+        unlink($root . '/private/userdir/bob-key/bob/private.txt');
         rmdir($root . '/shared/sub');
         rmdir($root . '/shared');
+        rmdir($root . '/private/userdir/bob-key/bob');
+        rmdir($root . '/private/userdir/bob-key');
         rmdir($root . '/private/userdir/key/alice');
         rmdir($root . '/private/userdir/key');
         rmdir($root . '/private/userdir');
