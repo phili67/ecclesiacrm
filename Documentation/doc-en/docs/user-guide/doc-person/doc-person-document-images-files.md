@@ -5,11 +5,11 @@ The EcclesiaCRM version 5.5.0 or higher allows to deal with the text zones in on
 
 To this end:
 
-##Create or edit a document
+## Create or edit a document
 
 1. Open a document, CKEditor
 
-    - Go to a personal space
+    - Go to a private space
 
     ![Screenshot](../../img/person/user22.png)
 
@@ -17,14 +17,14 @@ To this end:
 
     ![Screenshot](../../img/person/user23.png)
 
-##Edition
+## Edition
 
 Click on the icon:
 
 ![Screenshot](../../img/person/docedit.png)
 
 
-##Drag and drop images
+## Drag and drop images
 
 Once the document is opened drag and drop the image in.
 
@@ -41,7 +41,7 @@ The file is in Edrive if it is activate  (*)
 **Note** one can update the drive with the button above
 
 
-##Drag and drop the files
+## Drag and drop the files
 
 Once the document is opened drag and drop the files in.
 
@@ -58,7 +58,7 @@ The file is in Edrive if it is activate  (*)
 **Note** one can update the drive with the button above
 
 
-##Include Pictures in EDrive (*)
+## Include Pictures in EDrive (*)
 
 Select:
 
@@ -70,10 +70,6 @@ then click
 
 choose a line:
 
-![Screenshot](../../img/person/includeImage3.png)
-
-And click on the icon
-
 ![Screenshot](../../img/person/includeImage4.png)
 
 One can manage all the standard settings on CKEditor. The link is dependent on an API (**)
@@ -84,23 +80,31 @@ Here's the result:
 
 ![Screenshot](../../img/person/includeImage6.png)
 
-##Include files in EDrive (*)
+## Include files in EDrive (*)
 
 To this end select:
 
 ![Screenshot](../../img/person/includelink1.png)
 
-Then click
+Then select the file in EDrive
 
 ![Screenshot](../../img/person/includelink2.png)
 
-Choose the file in EDrive, the result will be and One can choose here the name of the link on the page. The link is dependent on an API (**)
+Click on the icon to include the file in the document.
 
 ![Screenshot](../../img/person/includelink3.png)
 
-here's the result:
+Now you can edit the linked file within the document.
 
 ![Screenshot](../../img/person/includelink4.png)
+
+Change the content as needed within the document.
+
+![Screenshot](../../img/person/includelink5.png)
+
+And finally, save the result to apply the changes.
+
+![Screenshot](../../img/person/includelink6.png)
 
 
 **Notes**
