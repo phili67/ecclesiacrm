@@ -88,41 +88,42 @@ You can try the demo instance here: https://demo.ecclesiacrm.com
 
 ### Dashboard and Navigation
 
-![Dashboard new](https://www.ecclesiacrm.com/screenshots/menuNew.png)
+![Dashboard new](https://www.ecclesiacrm.com/screenshots/menuNew_2026.png)
+
 
 ### EDrive
 
-![EDrive](https://www.ecclesiacrm.com/screenshots/EDrive.png)
+![EDrive](https://www.ecclesiacrm.com/screenshots/EDrive_2026.png)
 
 ### Full Calendar
 
-![Calendar](https://www.ecclesiacrm.com/screenshots/calendar.png)
+![Calendar](https://www.ecclesiacrm.com/screenshots/calendar_2026.png)
 
 ### Event Calendar
 
-![Event Calendar](https://www.ecclesiacrm.com/screenshots/calendarEvent.png)
+![Event Calendar](https://www.ecclesiacrm.com/screenshots/calendarEvent_2026.png)
 
 ### Search with Filters
 
-![Search with Filters](https://www.ecclesiacrm.com/screenshots/PowerfullSearchEngine.png)
+![Search with Filters](https://www.ecclesiacrm.com/screenshots/PowerfullSearchEngine_2026.png)
 
 ### Search with Keywords
 
-![Search with Keywords](https://www.ecclesiacrm.com/screenshots/PowerfullSearchEngine1.png)
+![Search with Keywords](https://www.ecclesiacrm.com/screenshots/PowerfullSearchEngine1_2026.png)
 
 ### Jitsi Meetings
 
-![Meetings](https://www.ecclesiacrm.com/screenshots/Mettings.png)
+![Meetings](https://www.ecclesiacrm.com/screenshots/Mettings_2026.png)
 
 ### Pastoral Care
 
-![Pastoral Care](https://www.ecclesiacrm.com/screenshots/PastoralCare.png)
+![Pastoral Care](https://www.ecclesiacrm.com/screenshots/PastoralCare_2026.png)
 
 ### Sunday School QR Code Attendance
 
-![Sunday School QR Code Attendance](https://www.ecclesiacrm.com/screenshots/QRCode_call.png)
+![Sunday School QR Code Attendance](https://www.ecclesiacrm.com/screenshots/QRCode_call_2026.png)
 
 ### Mailchimp Integration
 
-![Mailchimp](https://www.ecclesiacrm.com/screenshots/mailchimp.png)
+![Mailchimp](https://www.ecclesiacrm.com/screenshots/mailchimp_2026.png)
 
