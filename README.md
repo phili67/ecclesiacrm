@@ -88,7 +88,7 @@ You can try the demo instance here: https://demo.ecclesiacrm.com
 
 ### Dashboard and Navigation
 
-![Dashboard](https://www.ecclesiacrm.com/screenshots/menuNew.png)
+![Dashboard new](https://www.ecclesiacrm.com/screenshots/menuNew.png)
 
 ### EDrive
 
